@@ -1,0 +1,26 @@
+{
+  "chainId": 4663,
+  "name": "Robinhood Chain",
+  "explorer": "https://robinhoodchain.blockscout.com",
+  "publicRpc": "https://robinhood.drpc.org",
+  "router": "0xcaf681a66d020601342297493863e78c959e5cb2",
+  "uniswapV3Factory": "0x1f7d7550B1b028f7571E69A784071F0205FD2EfA",
+  "quoterNote": "Quotes come from the vault's own Chainlink minimum plus a pool read; no quoter needed.",
+  "stable": { "symbol": "USDG", "address": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168", "decimals": 6, "feed": "0x61B7e5650328764B076A108EFF5fa7282a1B9aD2", "maxStaleness": 97200 },
+  "yieldVault": { "name": "Steakhouse USDG (Morpho Vault V2)", "address": "0xBeEff033F34C046626B8D0A041844C5d1A5409dd" },
+  "tokens": [
+    { "symbol": "ETH", "name": "Wrapped Ether", "address": "0x0bd7d308f8e1639fab988df18a8011f41eacad73", "decimals": 18, "feed": "0x78F3556b67E17Df817D51Ef5a990cDaF09E8d3A9", "maxStaleness": 90000, "feeTier": 100, "kind": "crypto" },
+    { "symbol": "BTC", "name": "Coinbase Wrapped BTC", "address": "0xcec185eb182c47d1ba1efc84e6959e18cd620be4", "decimals": 8, "feed": "0x0009cD492adf8167f9eEBf1293556A673530a21a", "maxStaleness": 90000, "feeTier": 500, "kind": "crypto" },
+    { "symbol": "AAPL", "name": "Apple", "address": "0xaf3d76f1834a1d425780943c99ea8a608f8a93f9", "decimals": 18, "feed": "0x6B22A786bAa607d76728168703a39Ea9C99f2cD0", "maxStaleness": 90000, "feeTier": 500, "kind": "stock" },
+    { "symbol": "NVDA", "name": "NVIDIA", "address": "0xd0601ce157db5bdc3162bbac2a2c8af5320d9eec", "decimals": 18, "feed": "0x379EC4f7C378F34a1B47E4F3cbeBCbAC3E8E9F15", "maxStaleness": 90000, "feeTier": 500, "kind": "stock" },
+    { "symbol": "TSLA", "name": "Tesla", "address": "0x322f0929c4625ed5bad873c95208d54e1c003b2d", "decimals": 18, "feed": "0x4A1166a659A55625345e9515b32adECea5547C38", "maxStaleness": 90000, "feeTier": 3000, "kind": "stock" },
+    { "symbol": "MSFT", "name": "Microsoft", "address": "0xe93237c50d904957cf27e7b1133b510c669c2e74", "decimals": 18, "feed": "0x45C3C877C15E6BA2EBB19eA114Ea508d14C1Af2E", "maxStaleness": 90000, "feeTier": 3000, "kind": "stock" },
+    { "symbol": "AMZN", "name": "Amazon", "address": "0x12f190a9f9d7d37a250758b26824b97ce941bf54", "decimals": 18, "feed": "0xD5a1508ceD74c084eBf3cBe853e2C968fB2a651C", "maxStaleness": 90000, "feeTier": 3000, "kind": "stock" },
+    { "symbol": "GOOGL", "name": "Alphabet", "address": "0x2e0847e8910a9732eb3fb1bb4b70a580adad4fe3", "decimals": 18, "feed": "0xF6f373a037c30F0e5010d854385cA89185AE638b", "maxStaleness": 90000, "feeTier": 500, "kind": "stock" },
+    { "symbol": "META", "name": "Meta", "address": "0xc0d6457c16cc70d6790dd43521c899c87ce02f35", "decimals": 18, "feed": "0x7C38C00C30BEe9378381E7B6135d7283356D71b1", "maxStaleness": 90000, "feeTier": 3000, "kind": "stock" },
+    { "symbol": "SPY", "name": "S&P 500 ETF", "address": "0x117cc2133c37b721f49de2a7a74833232b3b4c0c", "decimals": 18, "feed": "0x319724394D3A0e3669269846abE664Cd621f9f6A", "maxStaleness": 90000, "feeTier": 500, "kind": "stock" },
+    { "symbol": "QQQ", "name": "Nasdaq-100 ETF", "address": "0xd5f3879160bc7c32ebb4dc785f8a4f505888de68", "decimals": 18, "feed": "0x80901d846d5D7B030F26B480776EE3b29374C2ae", "maxStaleness": 90000, "feeTier": 500, "kind": "stock" },
+    { "symbol": "COIN", "name": "Coinbase", "address": "0x6330d8c3178a418788df01a47479c0ce7ccf450b", "decimals": 18, "feed": "0xA3a468A452940B7D6b69991207B508c609a98Ef2", "maxStaleness": 90000, "feeTier": 500, "kind": "stock" }
+  ],
+  "beta": { "capUsd": 1000, "dailyLimitUsd": 1000, "slippageBps": 100 }
+}

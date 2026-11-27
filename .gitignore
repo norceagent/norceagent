@@ -1,0 +1,10 @@
+node_modules/
+.env
+.env.*
+!.env.example
+contracts/artifacts/
+contracts/cache/
+contracts/typechain-types/
+contracts/coverage/
+*.log
+.DS_Store

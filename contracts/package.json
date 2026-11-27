@@ -1,0 +1,26 @@
+{
+  "name": "norce-contracts",
+  "version": "1.0.0",
+  "description": "Norce smart contracts: NorceVault, NorceVaultFactory, NorceTreasury and the Elysium feeds and adapter",
+  "scripts": {
+    "test": "hardhat test",
+    "build": "hardhat compile",
+    "deploy": "hardhat run scripts/deploy-robinhood.js --network robinhood",
+    "test:fork": "cross-env FORK=1 hardhat test test/fork.test.js",
+    "node:fork": "cross-env FORK=1 hardhat node",
+    "deploy:elysium": "hardhat run scripts/deploy-elysium.js --network elysium",
+    "abi": "hardhat compile && node scripts/export-abi.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "MIT",
+  "type": "commonjs",
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "^5.0.0",
+    "@openzeppelin/contracts": "^5.6.1",
+    "cross-env": "^10.1.0",
+    "dotenv": "^18.0.10",
+    "hardhat": "^2.30.0"
+  },
+  "private": true
+}
