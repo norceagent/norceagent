@@ -1,0 +1,18 @@
+{
+  "chainId": 99901,
+  "name": "Elysium",
+  "explorer": "https://elysium.kinetiq.xyz/explorer",
+  "publicRpc": "https://rpc.elysium.kinetiq.xyz",
+  "nativeSymbol": "HYPE",
+  "ramsesRouter": "0x0B4478e810D48B5882D4019D435A2f864Bab4F39",
+  "ramsesFactory": "0x29cd8852FF040CfE74fb20277A121eD1293AFb41",
+  "routerNote": "Liquidity is in Ramses V3 (pools keyed by tick spacing). RamsesSwapAdapter gives NorceVault the SwapRouter02 call it expects; feeTier below is the pool's tick spacing.",
+  "feedNote": "Elysium has no Chainlink feeds yet. Prices are 30-minute time-weighted averages from the pool (PoolTwapFeed); USDC is fixed at 1 USD.",
+  "twapWindow": 1800,
+  "stable": { "symbol": "USDC", "name": "USD Coin", "address": "0xb47c4C8F73F009CC0C0d3f92B388d13E293F0B65", "decimals": 6, "maxStaleness": 3600 },
+  "yieldVault": { "name": "none", "address": "0x0000000000000000000000000000000000000000" },
+  "tokens": [
+    { "symbol": "HYPE", "name": "Wrapped HYPE", "address": "0xbA876237B0F021A6c6D852d6c26E107997cC5E81", "decimals": 18, "pool": "0xD329b88BA62483918c3F6c9421178345cF9EEBc2", "maxStaleness": 3600, "feeTier": 50, "kind": "crypto" }
+  ],
+  "beta": { "capUsd": 1000, "dailyLimitUsd": 1000, "slippageBps": 100 }
+}

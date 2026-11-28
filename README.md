@@ -3,7 +3,7 @@
 <p align="center"><b>Rules in a sentence. Limits in a contract.</b></p>
 
 <p align="center">
-A no-code trading agent on Robinhood Chain. You write the strategy in plain English;<br>
+A no-code trading agent on Elysium, Kinetiq's Hyperliquid L2. You write the strategy in plain English;<br>
 the agent trades it every hour from a vault that only you can withdraw from.
 </p>
 
@@ -20,7 +20,7 @@ the agent trades it every hour from a vault that only you can withdraw from.
 <a href="https://github.com/norceagent/norceagent/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/norceagent/norceagent/actions/workflows/ci.yml/badge.svg"></a>
 <img alt="License MIT" src="https://img.shields.io/badge/license-MIT-e8a54b">
 <img alt="Solidity 0.8.24" src="https://img.shields.io/badge/solidity-0.8.24-363636">
-<img alt="Robinhood Chain 4663" src="https://img.shields.io/badge/Robinhood%20Chain-4663-1f1c18">
+<img alt="Elysium 99901" src="https://img.shields.io/badge/Elysium-99901-1f1c18">
 <img alt="Audit: not yet" src="https://img.shields.io/badge/audit-not%20yet-a89f91">
 </p>
 
@@ -40,9 +40,10 @@ the agent trades it every hour from a vault that only you can withdraw from.
 - [Who can do what](#who-can-do-what)
 - [The life of one trade](#the-life-of-one-trade)
 - [Eight checks on every swap](#eight-checks-on-every-swap)
+- [Prices without Chainlink](#prices-without-chainlink)
 - [What the app does](#what-the-app-does)
 - [Screenshots](#screenshots)
-- [Markets and price feeds](#markets-and-price-feeds)
+- [Markets](#markets)
 - [Deployments](#deployments)
 - [Verify it yourself](#verify-it-yourself)
 - [Quick start](#quick-start)
@@ -63,7 +64,7 @@ A trading agent has to sign trades while you sleep. The usual ways to let it do 
 |---|---|---|---|
 | Who holds the funds | Whoever has the key | The platform | **A contract only you can withdraw from** |
 | What the bot can buy | Anything, anywhere | Whatever the platform lists | **A fixed list of tokens, each through one pinned pool** |
-| Price it accepts | Whatever it signs | The platform's fill | **Never worse than Chainlink minus your slippage limit** |
+| Price it accepts | Whatever it signs | The platform's fill | **Never worse than the pool's 30-minute average minus your slippage limit** |
 | How much per day | Everything | Platform limits | **A USD cap per rolling 24 hours** |
 | Turning it off | Move the funds in time | Ask the platform | **Pause, or revoke the agent, in one transaction** |
 | Who enforces it | The bot's own code | The platform's terms | **The contract, on every call** |
@@ -82,13 +83,12 @@ Each user deploys one `NorceVault` through the `NorceVaultFactory`. The **owner*
 | Set slippage (max 5%) and the daily USD limit | ✅ | ❌ | ❌ | ❌ |
 | Stop a token from being traded | ✅ | ❌ | ❌ | ❌ |
 | Add a new token, pool or router | ❌ | ❌ | ❌ | ❌ |
-| Swap stablecoin ⇄ a listed token, inside the limits | ❌ | ✅ | ❌ | ❌ |
-| Move idle USDG into the yield vault and back | ✅ (out) | ✅ | ❌ | ❌ |
+| Swap USDC ⇄ a listed token, inside the limits | ❌ | ✅ | ❌ | ❌ |
 | Set the beta cap that stops the keeper in large vaults | ❌ | ❌ | ✅ | ❌ |
 | Choose the keeper that *new* vaults start with | ❌ | ❌ | ✅ | ❌ |
 | Give up the admin role for good (`transferAdmin(0)`) | ❌ | ❌ | ✅ | ❌ |
 
-Nobody can add tokens after deployment: the list, the price feeds, the pool for each token, the router and the yield vault are fixed when the factory is deployed. The vault has no proxy and no upgrade path, and the contract takes no fee.
+Nobody can add tokens after deployment: the list, the price feeds, the pool for each token and the router are fixed when the factory is deployed. The vault has no proxy and no upgrade path, and the contract takes no fee.
 
 ## The life of one trade
 
@@ -99,17 +99,19 @@ sequenceDiagram
     participant K as Keeper
     participant AI as AI review (optional)
     participant V as NorceVault
-    participant O as Chainlink feeds
-    participant U as Uniswap V3 pool
-    S->>K: hourly close: signal to buy NVDA with 40% of equity
+    participant O as PoolTwapFeed
+    participant A as RamsesSwapAdapter
+    participant P as Ramses V3 pool
+    S->>K: hourly close: signal to buy HYPE with 40% of equity
     K->>AI: order, market and equity
     AI-->>K: go, or skip this hour (the reason is logged)
-    K->>V: swap(USDG, NVDA, amount, floor, reasonHash)
-    V->>O: USDG/USD and NVDA/USD, fresh?
-    O-->>V: prices
+    K->>V: swap(USDC, HYPE, amount, floor, reasonHash)
+    V->>O: HYPE/USD from the pool's 30-minute average, fresh?
+    O-->>V: price (USDC counts as $1)
     V->>V: limits, caps, minimum out
-    V->>U: exactInputSingle through the pinned pool
-    U-->>V: NVDA
+    V->>A: exactInputSingle with the pinned tick spacing
+    A->>P: swap, output straight to the vault
+    P-->>V: HYPE
     V->>V: compare balances before and after
     V-->>K: Swapped event, tagged with reasonHash
 ```
@@ -123,15 +125,25 @@ Each check is in [`NorceVault.swap`](contracts/contracts/NorceVault.sol). If one
 | # | Check | Reverts with |
 |---|---|---|
 | 1 | The caller is the vault's keeper, and the vault is not paused | `NotOperator`, `IsPaused` |
-| 2 | Exactly one side is the stablecoin, and the token is listed and enabled | `PairNotAllowed`, `TokenNotAllowed` |
-| 3 | The swap goes through the one pool pinned for that token (fixed router and fee tier) | built in |
+| 2 | Exactly one side is USDC, and the token is listed and enabled | `PairNotAllowed`, `TokenNotAllowed` |
+| 3 | The swap goes through the one pool pinned for that token (fixed router and tick spacing) | built in |
 | 4 | Both prices are positive and younger than the feed's staleness limit | `BadOraclePrice`, `StaleOraclePrice` |
 | 5 | The vault's total value is under the factory's beta cap | `AboveBetaCap` |
 | 6 | The swap fits in what is left of the rolling 24-hour USD limit | `DailyLimitExceeded` |
-| 7 | The output is at least the oracle value minus the slippage limit (or the keeper's own floor, if higher) | `InsufficientOutput` |
+| 7 | The output is at least the feed's value minus the slippage limit (or the keeper's own floor, if higher) | `InsufficientOutput` |
 | 8 | The vault's own balances moved by exactly the amounts claimed | `BadBalanceChange` |
 
-The keeper cannot lower the minimum in check 7: the vault computes it from Chainlink and only accepts a *higher* floor from the keeper. Stock tokens only trade while their feed is fresh, which in practice means US market days.
+The keeper cannot lower the minimum in check 7: the vault computes it from its price feeds and only accepts a *higher* floor from the keeper.
+
+## Prices without Chainlink
+
+Elysium has no Chainlink feeds yet. Rather than trust the keeper's price, each token gets its own on-chain feed, so `NorceVault` keeps the same oracle check it would use with Chainlink:
+
+- [`PoolTwapFeed`](contracts/contracts/elysium/PoolTwapFeed.sol) reads the pinned Ramses V3 pool's time-weighted average tick over **30 minutes** and answers in the Chainlink `AggregatorV3` shape (8 decimals). One trade or one block cannot move a 30-minute average; moving it means holding capital against arbitrage for the whole window.
+- `FixedUsdFeed` (same file) prices USDC at exactly $1.
+- [`RamsesSwapAdapter`](contracts/contracts/elysium/RamsesSwapAdapter.sol) speaks Uniswap SwapRouter02's `exactInputSingle` so the vault works unchanged with Ramses V3, where pools are keyed by tick spacing. It has no owner and no state: it only moves what the vault approved for that one call and sends the output straight back to the vault.
+
+A pool average is a weaker guard than an oracle network. That is one reason for the beta cap.
 
 ## What the app does
 
@@ -139,11 +151,11 @@ The website and the keeper are not in this repository; this is what they do with
 
 ```mermaid
 flowchart LR
-    A["You write a sentence<br/>RSI reversal on NVDA, 40% per trade, 8% stop"] --> B["Builder turns it into settings<br/>every word is editable"]
+    A["You write a sentence<br/>RSI reversal on HYPE, 40% per trade, 8% stop"] --> B["Builder turns it into settings<br/>every word is editable"]
     B --> C["Backtest on real hourly prices<br/>7, 30, 90 or 180 days"]
     C --> D{"Run it"}
     D -->|paper| E["$10,000 of virtual money<br/>leaderboard vs. just holding"]
-    D -->|live spot| F["Your NorceVault<br/>on Robinhood Chain"]
+    D -->|live spot| F["Your NorceVault<br/>on Elysium"]
     D -->|live perps| G["Your own Hyperliquid account<br/>approved agent key, no withdrawals"]
 ```
 
@@ -161,52 +173,42 @@ flowchart LR
 
 <p align="center"><img src="assets/showdown.png" alt="Other strategies, same market: every strategy at three speeds, ranked" width="85%"></p>
 
-## Markets and price feeds
+## Markets
 
-Every token the vault can trade on Robinhood Chain, against **USDG**. Read from [`contracts/config/robinhood.json`](contracts/config/robinhood.json); every address was checked on chain.
+Every token the vault can trade on Elysium, against **USDC**. Read from [`contracts/config/elysium.json`](contracts/config/elysium.json); every address was checked on chain. Gas is paid in HYPE.
 
-| Token | Name | Token address | Chainlink feed | Pool fee | Stale after |
-|---|---|---|---|---:|---:|
-| **USDG** | Stablecoin | [`0x5fc5…d168`](https://robinhoodchain.blockscout.com/address/0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168) | [`0x61B7…9aD2`](https://robinhoodchain.blockscout.com/address/0x61B7e5650328764B076A108EFF5fa7282a1B9aD2) | – | 27 h |
-| **ETH** | Wrapped Ether | [`0x0bd7…ad73`](https://robinhoodchain.blockscout.com/address/0x0bd7d308f8e1639fab988df18a8011f41eacad73) | [`0x78F3…d3A9`](https://robinhoodchain.blockscout.com/address/0x78F3556b67E17Df817D51Ef5a990cDaF09E8d3A9) | 0.01% | 25 h |
-| **BTC** | Coinbase Wrapped BTC | [`0xcec1…0be4`](https://robinhoodchain.blockscout.com/address/0xcec185eb182c47d1ba1efc84e6959e18cd620be4) | [`0x0009…a21a`](https://robinhoodchain.blockscout.com/address/0x0009cD492adf8167f9eEBf1293556A673530a21a) | 0.05% | 25 h |
-| **AAPL** | Apple (stock token) | [`0xaf3d…93f9`](https://robinhoodchain.blockscout.com/address/0xaf3d76f1834a1d425780943c99ea8a608f8a93f9) | [`0x6B22…2cD0`](https://robinhoodchain.blockscout.com/address/0x6B22A786bAa607d76728168703a39Ea9C99f2cD0) | 0.05% | 25 h |
-| **NVDA** | NVIDIA (stock token) | [`0xd060…9eec`](https://robinhoodchain.blockscout.com/address/0xd0601ce157db5bdc3162bbac2a2c8af5320d9eec) | [`0x379E…9F15`](https://robinhoodchain.blockscout.com/address/0x379EC4f7C378F34a1B47E4F3cbeBCbAC3E8E9F15) | 0.05% | 25 h |
-| **TSLA** | Tesla (stock token) | [`0x322f…3b2d`](https://robinhoodchain.blockscout.com/address/0x322f0929c4625ed5bad873c95208d54e1c003b2d) | [`0x4A11…7C38`](https://robinhoodchain.blockscout.com/address/0x4A1166a659A55625345e9515b32adECea5547C38) | 0.3% | 25 h |
-| **MSFT** | Microsoft (stock token) | [`0xe932…2e74`](https://robinhoodchain.blockscout.com/address/0xe93237c50d904957cf27e7b1133b510c669c2e74) | [`0x45C3…Af2E`](https://robinhoodchain.blockscout.com/address/0x45C3C877C15E6BA2EBB19eA114Ea508d14C1Af2E) | 0.3% | 25 h |
-| **AMZN** | Amazon (stock token) | [`0x12f1…bf54`](https://robinhoodchain.blockscout.com/address/0x12f190a9f9d7d37a250758b26824b97ce941bf54) | [`0xD5a1…651C`](https://robinhoodchain.blockscout.com/address/0xD5a1508ceD74c084eBf3cBe853e2C968fB2a651C) | 0.3% | 25 h |
-| **GOOGL** | Alphabet (stock token) | [`0x2e08…4fe3`](https://robinhoodchain.blockscout.com/address/0x2e0847e8910a9732eb3fb1bb4b70a580adad4fe3) | [`0xF6f3…638b`](https://robinhoodchain.blockscout.com/address/0xF6f373a037c30F0e5010d854385cA89185AE638b) | 0.05% | 25 h |
-| **META** | Meta (stock token) | [`0xc0d6…2f35`](https://robinhoodchain.blockscout.com/address/0xc0d6457c16cc70d6790dd43521c899c87ce02f35) | [`0x7C38…71b1`](https://robinhoodchain.blockscout.com/address/0x7C38C00C30BEe9378381E7B6135d7283356D71b1) | 0.3% | 25 h |
-| **SPY** | S&P 500 ETF (stock token) | [`0x117c…4c0c`](https://robinhoodchain.blockscout.com/address/0x117cc2133c37b721f49de2a7a74833232b3b4c0c) | [`0x3197…9f6A`](https://robinhoodchain.blockscout.com/address/0x319724394D3A0e3669269846abE664Cd621f9f6A) | 0.05% | 25 h |
-| **QQQ** | Nasdaq-100 ETF (stock token) | [`0xd5f3…de68`](https://robinhoodchain.blockscout.com/address/0xd5f3879160bc7c32ebb4dc785f8a4f505888de68) | [`0x8090…C2ae`](https://robinhoodchain.blockscout.com/address/0x80901d846d5D7B030F26B480776EE3b29374C2ae) | 0.05% | 25 h |
-| **COIN** | Coinbase (stock token) | [`0x6330…450b`](https://robinhoodchain.blockscout.com/address/0x6330d8c3178a418788df01a47479c0ce7ccf450b) | [`0xA3a4…8Ef2`](https://robinhoodchain.blockscout.com/address/0xA3a468A452940B7D6b69991207B508c609a98Ef2) | 0.05% | 25 h |
-
-Idle USDG can be parked in the [Steakhouse USDG (Morpho Vault V2)](https://robinhoodchain.blockscout.com/address/0xBeEff033F34C046626B8D0A041844C5d1A5409dd) vault, an ERC-4626 vault the keeper can supply to and redeem from; its shares stay in your vault.
+| Token | Name | Token address | Ramses V3 pool | Tick spacing | Price | Stale after |
+|---|---|---|---|---:|---|---:|
+| **USDC** | USD Coin | [`0xb47c…0B65`](https://elysium.kinetiq.xyz/explorer/address/0xb47c4C8F73F009CC0C0d3f92B388d13E293F0B65) | – | – | fixed at $1 | 1 h |
+| **HYPE** | Wrapped HYPE | [`0xbA87…5E81`](https://elysium.kinetiq.xyz/explorer/address/0xbA876237B0F021A6c6D852d6c26E107997cC5E81) | [`0xD329…EBc2`](https://elysium.kinetiq.xyz/explorer/address/0xD329b88BA62483918c3F6c9421178345cF9EEBc2) | 50 | 30-min pool average | 1 h |
 
 ## Deployments
 
 | Chain | Contract | Address |
 |---|---|---|
-| Robinhood Chain (4663) | NorceVaultFactory | not deployed yet |
+| Elysium (99901) | NorceVaultFactory | not deployed yet |
+| Elysium (99901) | RamsesSwapAdapter | not deployed yet |
+| Elysium (99901) | FixedUsdFeed USDC/USD | not deployed yet |
+| Elysium (99901) | PoolTwapFeed HYPE/USD | not deployed yet |
 
 ## Verify it yourself
 
 You do not have to trust this README.
 
-1. **Read the rules in the source.** [`NorceVault.sol`](contracts/contracts/NorceVault.sol) is one file of about 370 lines with no inheritance beyond OpenZeppelin's `ReentrancyGuard`. Search it for `onlyOperator`: three functions, all of them swaps or yield moves.
-2. **Run the tests.** `npm test` runs the unit tests against mock tokens, feeds and router. `npm run test:fork` runs the same flows against a local copy of Robinhood Chain mainnet with the real Chainlink feeds, Uniswap pools and Morpho vault.
-3. **Read your vault on the explorer.** Once deployed, open your vault on Blockscout and call `owner()`, `operator()`, `paused()`, `maxSlippageBps()`, `remainingDailyUsd()`, `totalValueUsd()` and `tokenConfig(token)`.
+1. **Read the rules in the source.** [`NorceVault.sol`](contracts/contracts/NorceVault.sol) is one file of about 370 lines with no inheritance beyond OpenZeppelin's `ReentrancyGuard`. Search it for `onlyOperator`: three functions, all of them swaps or yield moves (Elysium's factory sets no yield vault, so only swaps apply).
+2. **Run the tests.** `npm test` runs the unit tests against mock tokens, feeds and router. `npm run test:fork` runs the vault against a local copy of Elysium mainnet with the real USDC, WHYPE and Ramses pool.
+3. **Read your vault on the explorer.** Once deployed, open your vault on the Elysium explorer and call `owner()`, `operator()`, `paused()`, `maxSlippageBps()`, `remainingDailyUsd()`, `totalValueUsd()` and `tokenConfig(token)`.
 4. **Match trades to reasons.** Every `Swapped` event carries the `reasonHash` of the agent's log entry for it.
 
 What the tests cover:
 
-| Unit tests (`test/NorceVault.test.js`) | Fork tests on mainnet state (`test/fork.test.js`) |
+| Unit tests (`test/NorceVault.test.js`) | Fork tests on Elysium state (`test/elysium.fork.test.js`) |
 |---|---|
-| Buys at a fair price through the pinned pool and checks balances | Reads every Chainlink feed through the vault |
-| Enforces the oracle minimum even if the keeper asks for less | Buys and sells ETH through the real pool within 1% of Chainlink |
-| Only allows stablecoin pairs and listed tokens | Buys a stock token (AAPL) when its feed is fresh |
-| Rejects stale or broken prices | Parks USDG in the Morpho Steakhouse vault and redeems it |
-| Caps total swap value per rolling 24 hours | Stops the agent above the $1,000 beta cap; the owner still withdraws |
+| Buys at a fair price through the pinned pool and checks balances | Prices HYPE from the pool's 30-minute average, USDC at $1 |
+| Enforces the oracle minimum even if the keeper asks for less | Buys and sells HYPE through Ramses with the oracle minimum; nothing is left in the adapter |
+| Only allows stablecoin pairs and listed tokens | Rejects a swap whose keeper floor is above what the pool gives |
+| Rejects stale or broken prices | Only the keeper can swap, only the owner can withdraw |
+| Caps total swap value per rolling 24 hours | |
 | Stops the agent above the beta cap, never the owner | |
 | Owner withdraws anything, even while paused; nobody else can | |
 | Only the keeper trades; the owner can revoke it or disable a token | |
@@ -224,7 +226,7 @@ cd norce/contracts
 npm ci
 npm run build          # compile
 npm test               # unit tests
-npm run test:fork      # against a local fork of Robinhood Chain mainnet (read-only)
+npm run test:fork      # against a local fork of Elysium mainnet (read-only)
 npm run abi            # writes ../abi/*.json
 ```
 
@@ -234,19 +236,19 @@ Copy `contracts/.env.example` to `contracts/.env` and fill it in with your own k
 
 | Variable | Meaning |
 |---|---|
-| `ROBINHOOD_DEPLOYER_KEY` | Deploys the factory and becomes its admin. Needs a little ETH on Robinhood Chain for gas |
+| `ELYSIUM_DEPLOYER_KEY` | Deploys the feeds, the adapter and the factory, and becomes the factory's admin. Needs a little HYPE on Elysium for gas |
 | `KEEPER_ADDRESS` | The keeper that new vaults start with |
-| `ROBINHOOD_RPC_URL` | Optional. Your own RPC; the default is a public endpoint |
+| `ELYSIUM_RPC_URL` | Optional. Your own RPC; the default is the public endpoint |
 
 ```bash
-npx hardhat run scripts/deploy-robinhood.js --network robinhood
+npx hardhat run scripts/deploy-elysium.js --network elysium
 ```
 
-The script deploys `NorceVaultFactory` with the tokens, feeds, pools and limits from `config/robinhood.json`, reads them back to check them and writes the address to `deployments/robinhood.json`.
+The script deploys a `PoolTwapFeed` per token, the USDC `FixedUsdFeed`, the `RamsesSwapAdapter` and `NorceVaultFactory` with the tokens, pools and limits from `config/elysium.json`, reads them back to check them and writes the addresses to `deployments/elysium.json`.
 
 ## The Norce API
 
-Norce's API uses the OpenAI chat completions format. Create a key in the [Console](https://norce-agent.netlify.app/console). Calls are paid from the same prepaid balance you top up with USDG on Robinhood Chain.
+Norce's API uses the OpenAI chat completions format. Create a key in the [Console](https://norce-agent.netlify.app/console). Calls are paid from the same prepaid balance you top up with USDC on Elysium.
 
 | | |
 |---|---|
@@ -273,11 +275,12 @@ The full reference is on the [API page](https://norce-agent.netlify.app/develope
 | Path | What it holds |
 |---|---|
 | `contracts/contracts/` | `NorceVault` and `NorceVaultFactory` |
-| `contracts/config/` | The tokens, price feeds, pools and router on each supported chain, all checked on chain |
-| `contracts/scripts/` | Deploy scripts and the ABI export |
-| `contracts/test/` | Unit tests and tests against a local fork of mainnet |
+| `contracts/contracts/elysium/` | `PoolTwapFeed`, `FixedUsdFeed` and `RamsesSwapAdapter` |
+| `contracts/config/` | The tokens, pools and router on Elysium, all checked on chain |
+| `contracts/scripts/` | The deploy script and the ABI export |
+| `contracts/test/` | Unit tests and tests against a local fork of Elysium |
 | `abi/` | The contract ABIs as JSON |
-| `deployments/` | Deployed addresses for each supported chain |
+| `deployments/` | Deployed addresses |
 | `assets/` | Images for this README |
 | `.devcontainer/`, `.github/` | Codespaces setup and CI |
 
@@ -288,7 +291,7 @@ The website, the keeper and the agent's server code are not in this repository.
 <details>
 <summary><b>Can Norce take my funds?</b></summary>
 
-No. Only the vault's owner can call `withdraw`. The keeper can only swap between USDG and listed tokens, or move USDG into the fixed yield vault, and every result stays in your vault. The factory admin has no function that touches a vault's funds.
+No. Only the vault's owner can call `withdraw`. The keeper can only swap between USDC and listed tokens, and every result stays in your vault. The factory admin has no function that touches a vault's funds.
 </details>
 
 <details>
@@ -304,9 +307,9 @@ Only tokens fixed at deployment can be traded, each through one pool. You can sw
 </details>
 
 <details>
-<summary><b>What happens when a stock's market is closed?</b></summary>
+<summary><b>Why a pool average and not Chainlink?</b></summary>
 
-Its Chainlink feed stops updating, so after the staleness limit swaps in that token revert with `StaleOraclePrice`. The vault's value skips prices it cannot trust instead of guessing.
+Elysium has no Chainlink feeds yet. A 30-minute average of the pinned pool is the strongest price the chain itself can give: a single trade, even a flash loan, cannot move it. If Chainlink comes to Elysium, a new factory can point the same vault code at it.
 </details>
 
 <details>

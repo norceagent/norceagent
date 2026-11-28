@@ -1,8 +1,8 @@
 require("@nomicfoundation/hardhat-toolbox");
 require("dotenv").config();
 
-// Robinhood Chain (4663). FORK=1 runs tests against a local copy of mainnet.
-const RPC = process.env.ROBINHOOD_RPC_URL || "https://robinhood.drpc.org";
+// Elysium (99901), Kinetiq's Hyperliquid L2. FORK=1 runs tests against a local copy of mainnet.
+const RPC = process.env.ELYSIUM_RPC_URL || "https://rpc.elysium.kinetiq.xyz";
 
 /** @type import('hardhat/config').HardhatUserConfig */
 module.exports = {
@@ -11,12 +11,12 @@ module.exports = {
     settings: { optimizer: { enabled: true, runs: 200 }, viaIR: true, evmVersion: "cancun" },
   },
   networks: {
-    hardhat: process.env.FORK ? { forking: { url: RPC }, chainId: 4663 } : {},
-    // Deploys sign with ROBINHOOD_DEPLOYER_KEY from contracts/.env. Use your own key; never commit it.
-    robinhood: {
+    hardhat: process.env.FORK ? { forking: { url: RPC }, chainId: 99901 } : {},
+    // Deploys sign with ELYSIUM_DEPLOYER_KEY from contracts/.env. Use your own key; never commit it.
+    elysium: {
       url: RPC,
-      chainId: 4663,
-      accounts: process.env.ROBINHOOD_DEPLOYER_KEY ? [process.env.ROBINHOOD_DEPLOYER_KEY] : [],
+      chainId: 99901,
+      accounts: process.env.ELYSIUM_DEPLOYER_KEY ? [process.env.ELYSIUM_DEPLOYER_KEY] : [],
     },
   },
   mocha: { timeout: 300_000 },

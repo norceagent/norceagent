@@ -1,0 +1,9 @@
+{
+  "chainId": 99901,
+  "vaultFactory": null,
+  "keeper": null,
+  "deployBlock": null,
+  "router": null,
+  "stableFeed": null,
+  "feeds": {}
+}

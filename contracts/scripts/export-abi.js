@@ -6,6 +6,9 @@ const OUT = path.join(__dirname, "..", "..", "abi");
 const CONTRACTS = [
   ["NorceVault.sol", "NorceVault"],
   ["NorceVaultFactory.sol", "NorceVaultFactory"],
+  ["elysium/PoolTwapFeed.sol", "PoolTwapFeed"],
+  ["elysium/PoolTwapFeed.sol", "FixedUsdFeed"],
+  ["elysium/RamsesSwapAdapter.sol", "RamsesSwapAdapter"],
 ];
 
 fs.mkdirSync(OUT, { recursive: true });
