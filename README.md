@@ -49,7 +49,6 @@ the agent trades it every hour from a vault that only you can withdraw from.
 - [Deploy your own factory](#deploy-your-own-factory)
 - [The Norce API](#the-norce-api)
 - [Repository map](#repository-map)
-- [Roadmap](#roadmap)
 - [FAQ](#faq)
 - [Security](#security)
 - [License](#license)
@@ -283,14 +282,6 @@ The full reference is on the [API page](https://norce-agent.netlify.app/develope
 | `.devcontainer/`, `.github/` | Codespaces setup and CI |
 
 The website, the keeper and the agent's server code are not in this repository.
-
-## Roadmap
-
-- [x] Vault and factory with fixed tokens, pinned pools, Chainlink minimums and a daily USD limit
-- [x] Unit tests and fork tests on Robinhood Chain mainnet state
-- [ ] Deploy the factory on Robinhood Chain and publish verified source on Blockscout
-- [ ] Independent security review
-- [ ] Raise or remove the $1,000 beta cap after the review
 
 ## FAQ
 
