@@ -1,9 +1,11 @@
 {
   "chainId": 99901,
-  "vaultFactory": null,
-  "keeper": null,
-  "deployBlock": null,
-  "router": null,
-  "stableFeed": null,
-  "feeds": {}
+  "vaultFactory": "0x081Bb8b812849760F13e1211E8b49a339432a377",
+  "keeper": "0x7e925576394c5f2906ae9a041a7b3180a1a34c31",
+  "deployBlock": 12471937,
+  "router": "0xd7AEB2500279DCe6482347137Dc71b593D95Ea2e",
+  "stableFeed": "0xa6B650ac0aaF5Fe724082FB92Df39a828bC46D71",
+  "feeds": {
+    "HYPE": "0x7a8773e91694A7538F1Fa7097a7C755523Fe6Ab1"
+  }
 }

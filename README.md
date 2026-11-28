@@ -186,10 +186,10 @@ Every token the vault can trade on Elysium, against **USDC**. Read from [`contra
 
 | Chain | Contract | Address |
 |---|---|---|
-| Elysium (99901) | NorceVaultFactory | not deployed yet |
-| Elysium (99901) | RamsesSwapAdapter | not deployed yet |
-| Elysium (99901) | FixedUsdFeed USDC/USD | not deployed yet |
-| Elysium (99901) | PoolTwapFeed HYPE/USD | not deployed yet |
+| Elysium (99901) | NorceVaultFactory | [`0x081Bb8b812849760F13e1211E8b49a339432a377`](https://elysium.kinetiq.xyz/explorer/address/0x081Bb8b812849760F13e1211E8b49a339432a377) |
+| Elysium (99901) | RamsesSwapAdapter | [`0xd7AEB2500279DCe6482347137Dc71b593D95Ea2e`](https://elysium.kinetiq.xyz/explorer/address/0xd7AEB2500279DCe6482347137Dc71b593D95Ea2e) |
+| Elysium (99901) | FixedUsdFeed USDC/USD | [`0xa6B650ac0aaF5Fe724082FB92Df39a828bC46D71`](https://elysium.kinetiq.xyz/explorer/address/0xa6B650ac0aaF5Fe724082FB92Df39a828bC46D71) |
+| Elysium (99901) | PoolTwapFeed HYPE/USD | [`0x7a8773e91694A7538F1Fa7097a7C755523Fe6Ab1`](https://elysium.kinetiq.xyz/explorer/address/0x7a8773e91694A7538F1Fa7097a7C755523Fe6Ab1) |
 
 ## Verify it yourself
 
