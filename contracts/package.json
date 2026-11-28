@@ -1,14 +1,13 @@
 {
   "name": "norce-contracts",
   "version": "1.0.0",
-  "description": "Norce smart contracts: NorceVault, NorceVaultFactory and the Elysium feeds and adapter",
+  "description": "Norce smart contracts: NorceVault and NorceVaultFactory",
   "scripts": {
     "test": "hardhat test",
     "build": "hardhat compile",
     "deploy": "hardhat run scripts/deploy-robinhood.js --network robinhood",
     "test:fork": "cross-env FORK=1 hardhat test test/fork.test.js",
     "node:fork": "cross-env FORK=1 hardhat node",
-    "deploy:elysium": "hardhat run scripts/deploy-elysium.js --network elysium",
     "abi": "hardhat compile && node scripts/export-abi.js"
   },
   "keywords": [],

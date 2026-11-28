@@ -17,12 +17,11 @@ The site and the agent's server code are not in this repository.
 | Path | What it holds |
 |---|---|
 | `contracts/contracts/` | `NorceVault` and `NorceVaultFactory` |
-| `contracts/contracts/elysium/` | `PoolTwapFeed`, `FixedUsdFeed` and `RamsesSwapAdapter`, which let the same vault run on Elysium |
-| `contracts/config/` | The tokens, price feeds, pools and router on each chain, all checked on chain |
-| `contracts/scripts/` | Deploy scripts for each chain |
-| `contracts/test/`, `contracts/sim/` | Unit tests, tests against a local fork of mainnet, and a read-only simulation on Elysium |
+| `contracts/config/` | The tokens, price feeds, pools and router on each supported chain, all checked on chain |
+| `contracts/scripts/` | Deploy scripts for each supported chain |
+| `contracts/test/` | Unit tests and tests against a local fork of mainnet |
 | `abi/` | The contract ABIs as JSON |
-| `deployments/` | Deployed addresses for each chain |
+| `deployments/` | Deployed addresses for each supported chain |
 
 ## How the vault works
 
@@ -49,8 +48,6 @@ What the factory admin can do:
 
 **Price feeds:**
 - On Robinhood Chain the vault reads Chainlink feeds.
-- Elysium has no Chainlink feeds yet. There, `PoolTwapFeed` gives a 30-minute average price from the pool in the same Chainlink format, and `RamsesSwapAdapter` sends the vault's swaps to Ramses V3, where the liquidity is. The vault contract is the same on both chains.
-- A 30-minute pool average protects less than Chainlink does. Elysium also runs on a single sequencer.
 
 **Beta:**
 - The contracts have not had an independent security review yet.
@@ -61,8 +58,6 @@ What the factory admin can do:
 | Chain | Contract | Address |
 |---|---|---|
 | Robinhood Chain (4663) | NorceVaultFactory | not deployed yet |
-| Elysium (99901) | NorceVaultFactory | not deployed yet |
-| Elysium (99901) | RamsesSwapAdapter | not deployed yet |
 
 ## Build and test
 
@@ -72,7 +67,6 @@ npm install
 npm run build          # compile
 npm test               # unit tests
 npm run test:fork      # against a local fork of Robinhood Chain mainnet (read-only)
-node sim/elysium-sim.mjs   # deploy, vault, buy and sell on Elysium mainnet state in one read-only eth_call
 npm run abi            # writes ../abi/*.json
 ```
 
@@ -80,12 +74,11 @@ To deploy with your own key, copy `contracts/.env.example` to `contracts/.env` a
 
 ```
 npx hardhat run scripts/deploy-robinhood.js --network robinhood
-npx hardhat run scripts/deploy-elysium.js --network elysium
 ```
 
 ## API
 
-Norce's API uses the OpenAI chat completions format. Create a key in the [Console](https://norce-agent.netlify.app/console). Calls are paid from the same prepaid balance you top up with USDG on Robinhood Chain or USDC on Elysium.
+Norce's API uses the OpenAI chat completions format. Create a key in the [Console](https://norce-agent.netlify.app/console). Calls are paid from the same prepaid balance you top up with USDG on Robinhood Chain.
 
 | | |
 |---|---|
