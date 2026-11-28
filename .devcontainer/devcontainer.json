@@ -1,0 +1,10 @@
+{
+  "name": "Norce contracts",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:1-22-bookworm",
+  "postCreateCommand": "cd contracts && npm ci && npx hardhat compile",
+  "customizations": {
+    "vscode": {
+      "extensions": ["NomicFoundation.hardhat-solidity"]
+    }
+  }
+}
