@@ -29,14 +29,10 @@ async function main() {
     keeper, cfg.beta.slippageBps, usd(cfg.beta.dailyLimitUsd), usd(cfg.beta.capUsd),
   );
   const vReceipt = await vaultFactory.deploymentTransaction().wait();
-  const Treasuries = await ethers.getContractFactory("NorceTreasuryFactory");
-  const treasuryFactory = await Treasuries.deploy(cfg.stable.address);
-  await treasuryFactory.deploymentTransaction().wait();
 
   const out = {
     chainId: 4663,
     vaultFactory: await vaultFactory.getAddress(),
-    treasuryFactory: await treasuryFactory.getAddress(),
     keeper,
     deployBlock: vReceipt.blockNumber,
   };

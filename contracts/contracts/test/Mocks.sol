@@ -68,12 +68,3 @@ contract MockRouter is ISwapRouter02 {
 contract MockYieldVault is ERC4626 {
     constructor(IERC20 asset_) ERC4626(asset_) ERC20("Mock yield", "mY") {}
 }
-
-/// @dev Used to check that a treasury proposal can call out.
-contract CallTarget {
-    uint256 public value;
-
-    function set(uint256 v) external {
-        value = v;
-    }
-}

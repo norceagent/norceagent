@@ -72,7 +72,7 @@ contract NorceVaultFactory {
         emit DefaultOperatorSet(defaultOperator_);
     }
 
-    /// @notice Creates the caller's vault. A NorceTreasury calls this to get a vault it owns.
+    /// @notice Creates the caller's vault. A contract wallet such as a Safe can call this to get a vault it owns.
     function createVault() external returns (address vault) {
         if (vaultOf[msg.sender] != address(0)) revert AlreadyHasVault(vaultOf[msg.sender]);
         uint256 n = _tokens.length;

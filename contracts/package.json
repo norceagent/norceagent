@@ -1,7 +1,7 @@
 {
   "name": "norce-contracts",
   "version": "1.0.0",
-  "description": "Norce smart contracts: NorceVault, NorceVaultFactory, NorceTreasury and the Elysium feeds and adapter",
+  "description": "Norce smart contracts: NorceVault, NorceVaultFactory and the Elysium feeds and adapter",
   "scripts": {
     "test": "hardhat test",
     "build": "hardhat compile",

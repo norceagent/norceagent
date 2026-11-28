@@ -6,8 +6,6 @@ const OUT = path.join(__dirname, "..", "..", "abi");
 const CONTRACTS = [
   ["NorceVault.sol", "NorceVault"],
   ["NorceVaultFactory.sol", "NorceVaultFactory"],
-  ["NorceTreasury.sol", "NorceTreasury"],
-  ["NorceTreasury.sol", "NorceTreasuryFactory"],
   ["elysium/PoolTwapFeed.sol", "PoolTwapFeed"],
   ["elysium/PoolTwapFeed.sol", "FixedUsdFeed"],
   ["elysium/RamsesSwapAdapter.sol", "RamsesSwapAdapter"],

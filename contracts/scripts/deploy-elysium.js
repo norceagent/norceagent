@@ -48,7 +48,6 @@ async function main() {
     cfg.tokens.map((t) => ({ token: t.address, feed: feeds[t.symbol], maxStaleness: t.maxStaleness, feeTier: t.feeTier })),
     keeper, cfg.beta.slippageBps, usd(cfg.beta.dailyLimitUsd), usd(cfg.beta.capUsd),
   );
-  const treasuryFactory = await deploy("NorceTreasuryFactory", cfg.stable.address);
 
   // Read back what the factory will give every vault.
   const tokens = await vaultFactory.c.tokens();
@@ -58,7 +57,6 @@ async function main() {
   const out = {
     chainId: 99901,
     vaultFactory: vaultFactory.address,
-    treasuryFactory: treasuryFactory.address,
     keeper,
     deployBlock: usdFeed.block,
     router: adapter.address,

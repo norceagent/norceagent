@@ -16,7 +16,7 @@ The site and the agent's server code are not in this repository.
 
 | Path | What it holds |
 |---|---|
-| `contracts/contracts/` | `NorceVault`, `NorceVaultFactory` and `NorceTreasury` (with its factory) |
+| `contracts/contracts/` | `NorceVault` and `NorceVaultFactory` |
 | `contracts/contracts/elysium/` | `PoolTwapFeed`, `FixedUsdFeed` and `RamsesSwapAdapter`, which let the same vault run on Elysium |
 | `contracts/config/` | The tokens, price feeds, pools and router on each chain, all checked on chain |
 | `contracts/scripts/` | Deploy scripts for each chain |
@@ -26,7 +26,7 @@ The site and the agent's server code are not in this repository.
 
 ## How the vault works
 
-Each user gets their own `NorceVault`. It can be owned by a wallet or by a `NorceTreasury`.
+Each user gets their own `NorceVault`. It can be owned by a wallet or by a contract wallet such as a Safe (signatures are checked with EIP-1271).
 
 What the owner can do:
 - Withdraw anything at any time, including while the vault is paused.
@@ -47,11 +47,6 @@ What the factory admin can do:
 - The admin can never touch funds, change an existing vault, or stop an owner from withdrawing.
 - `transferAdmin(address(0))` gives up the admin role for good.
 
-`NorceTreasury` holds a group's funds and has no admin:
-- Owners propose actions, and an action runs once enough owners approve it.
-- Payroll pays fixed amounts on a schedule.
-- It can approve EIP-1271 signatures.
-
 **Price feeds:**
 - On Robinhood Chain the vault reads Chainlink feeds.
 - Elysium has no Chainlink feeds yet. There, `PoolTwapFeed` gives a 30-minute average price from the pool in the same Chainlink format, and `RamsesSwapAdapter` sends the vault's swaps to Ramses V3, where the liquidity is. The vault contract is the same on both chains.
@@ -66,9 +61,7 @@ What the factory admin can do:
 | Chain | Contract | Address |
 |---|---|---|
 | Robinhood Chain (4663) | NorceVaultFactory | not deployed yet |
-| Robinhood Chain (4663) | NorceTreasuryFactory | not deployed yet |
 | Elysium (99901) | NorceVaultFactory | not deployed yet |
-| Elysium (99901) | NorceTreasuryFactory | not deployed yet |
 | Elysium (99901) | RamsesSwapAdapter | not deployed yet |
 
 ## Build and test

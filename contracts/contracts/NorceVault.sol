@@ -37,7 +37,7 @@ interface INorceVaultFactory {
 }
 
 /// @title NorceVault
-/// @notice One vault per owner (a wallet, or a NorceTreasury). The owner can withdraw anything at any
+/// @notice One vault per owner (a wallet, or a contract wallet such as a Safe). The owner can withdraw anything at any
 ///         time, even while paused. The operator (the Norce keeper) can only:
 ///         - swap between the stablecoin and an allowed token, through one fixed router and one pinned
 ///           pool per token, with a minimum output the vault computes from Chainlink itself;
