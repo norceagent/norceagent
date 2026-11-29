@@ -9,7 +9,7 @@
   "routerNote": "Liquidity is in Ramses V3 (pools keyed by tick spacing). RamsesSwapAdapter gives NorceVault the SwapRouter02 call it expects; feeTier below is the pool's tick spacing.",
   "feedNote": "Elysium has no Chainlink feeds yet. Prices are 30-minute time-weighted averages from the pool (PoolTwapFeed); USDC is fixed at 1 USD.",
   "twapWindow": 1800,
-  "stable": { "symbol": "USDC", "name": "USD Coin", "address": "0xb47c4C8F73F009CC0C0d3f92B388d13E293F0B65", "decimals": 6, "maxStaleness": 3600 },
+  "stable": { "symbol": "USDC", "name": "USD Coin", "address": "0xb47c4C8F73F009CC0C0d3f92B388d13E293F0B65", "decimals": 6, "maxStaleness": 3600, "permit": { "name": "USDC", "version": "1" } },
   "yieldVault": { "name": "none", "address": "0x0000000000000000000000000000000000000000" },
   "tokens": [
     { "symbol": "HYPE", "name": "Wrapped HYPE", "address": "0xbA876237B0F021A6c6D852d6c26E107997cC5E81", "decimals": 18, "pool": "0xD329b88BA62483918c3F6c9421178345cF9EEBc2", "maxStaleness": 3600, "feeTier": 50, "kind": "crypto" }
