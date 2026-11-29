@@ -5,7 +5,7 @@
 //   npx hardhat run scripts/transfer-admin-elysium.js --network elysium              (check only)
 //   CONFIRM=yes npx hardhat run scripts/transfer-admin-elysium.js --network elysium   (send)
 const { ethers, network } = require("hardhat");
-const dep = require("../../app/src/lib/deployment-elysium.json");
+const dep = require("../../deployments/elysium.json");
 
 async function main() {
   if (network.name !== "elysium") throw new Error("Run with --network elysium.");
