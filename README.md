@@ -1,16 +1,18 @@
 <h1 align="center">Norce</h1>
 
-<p align="center"><b>Rules in a sentence. Limits in a contract.</b></p>
+<p align="center"><b>Trade with an agent. Think with any model.</b></p>
 
 <p align="center">
-A no-code trading agent on Elysium, Kinetiq's Hyperliquid L2. You write the strategy in plain English;<br>
-the agent trades it every hour from a vault that only you can withdraw from.
+A no-code trading agent on Elysium and Hyperliquid, with 30 AI models on the same wallet.<br>
+Write the strategy in one sentence, backtest it on real hourly prices, then run it on paper or live:<br>
+spot from a vault only you can withdraw from, or perps in your own Hyperliquid account.
 </p>
 
 <p align="center">
-<a href="https://norce-agent.netlify.app">Website</a> ·
-<a href="https://norce-agent.netlify.app/app/paper/build">Build an agent</a> ·
-<a href="https://norce-agent.netlify.app/docs">Docs</a> ·
+<a href="https://norceagent.com">Website</a> ·
+<a href="https://norceagent.com/app/paper/build">Build an agent</a> ·
+<a href="https://norceagent.com/docs">Docs</a> ·
+<a href="https://x.com/norceagent">X</a> ·
 <a href="#the-norce-api">API</a> ·
 <a href="#eight-checks-on-every-swap">The checks</a> ·
 <a href="#verify-it-yourself">Verify it yourself</a>
@@ -27,7 +29,7 @@ the agent trades it every hour from a vault that only you can withdraw from.
 <a href="https://codespaces.new/norceagent/norceagent"><img alt="Open in GitHub Codespaces" src="https://github.com/codespaces/badge.svg"></a>
 </p>
 
-<p align="center"><img src="assets/banner.png" alt="Norce: you write the rule, the agent decides each hour, the vault checks every swap" width="100%"></p>
+<p align="center"><img src="assets/banner.png" alt="Norce: trade with an agent, think with any model" width="100%"></p>
 
 <details>
 <summary><b>Contents</b></summary>
@@ -168,19 +170,28 @@ flowchart LR
     D -->|live perps| G["Your own Hyperliquid account<br/>approved agent key, no withdrawals"]
 ```
 
+- **Your agent:** name it, pick what it trades (spot on Elysium or a Hyperliquid perpetual) and its strategy before you launch. Every change re-runs the backtest.
 - **Five strategies:** Momentum, Mean reversion, RSI reversal, Buy the dip and MA crossover, each with position size, stop loss, profit target, trailing stop and a daily loss pause.
 - **Strategy showdown:** under every backtest, all five strategies at a faster, the default and a slower speed, replayed on the same market and period with your sizing and risk rules. "Steady" marks the ones that traded and beat just holding in both halves of the period.
-- **Share an agent** as a link. The settings ride in the URL; nothing is stored.
-- **AI copilot and AI review** with any of the models in the catalog, paid per message at the maker's list price.
+- **AI copilot and AI review** with any of the models in the catalog, paid per message at the maker's list price. AI review only decides whether a new position opens; exits and stop losses always run.
 - **Paper, live spot and live perps** from the same builder.
+- **Deposit and withdraw on Hyperliquid without leaving Norce:** from or to Elysium (USDC or HYPE, through Relay, in seconds) or Arbitrum (Hyperliquid's own bridge). Your wallet signs; Norce never holds the funds.
+- **LP vault:** earn the HYPE/USDC pool's fees while the keeper keeps your band around the price (see [LP vault](#lp-vault)).
+- **Norce Chat:** 30 chat and image models from 11 makers at their list price, with your wallet, IP and device taken off before the request leaves. General mode reads links you paste and searches the web when it needs to.
+- **OpenAI-compatible API** on the same balance, and pay either from a USDC top-up or per message from your wallet after one signature.
+- **Share an agent** as a link. The settings ride in the URL; nothing is stored.
 
 ## Screenshots
 
-| Home | Builder |
+| Home | Your agent and launch |
 |---|---|
-| <img src="assets/home.png" alt="Norce home page" width="100%"> | <img src="assets/builder.png" alt="Agent builder with a 30-day backtest" width="100%"> |
+| <img src="assets/home.png" alt="Norce home page" width="100%"> | <img src="assets/launch.png" alt="Name the agent, pick its market and strategy, then launch" width="100%"> |
+| **Builder and backtest** | **LP vault** |
+| <img src="assets/builder.png" alt="Agent builder with a 30-day backtest" width="100%"> | <img src="assets/vault.png" alt="LP vault on the HYPE/USDC pool" width="100%"> |
 
 <p align="center"><img src="assets/showdown.png" alt="Other strategies, same market: every strategy at three speeds, ranked" width="85%"></p>
+
+<p align="center"><img src="assets/chat.png" alt="Norce Chat: any model, nothing added to your prompt" width="85%"></p>
 
 ## Markets
 
@@ -258,11 +269,11 @@ The script deploys a `PoolTwapFeed` per token, the USDC `FixedUsdFeed`, the `Ram
 
 ## The Norce API
 
-Norce's API uses the OpenAI chat completions format. Create a key in the [Console](https://norce-agent.netlify.app/console). Calls are paid from the same prepaid balance you top up with USDC on Elysium.
+Norce's API uses the OpenAI chat completions format. Create a key in the [Console](https://norceagent.com/console). Calls are paid from the same prepaid balance you top up with USDC on Elysium.
 
 | | |
 |---|---|
-| Base URL | `https://norce-agent.netlify.app/api/v1` |
+| Base URL | `https://norceagent.com/api/v1` |
 | Auth | `Authorization: Bearer norce_…` |
 | Chat and images | `POST /chat/completions` |
 | Models and prices | `GET /models` |
@@ -270,7 +281,7 @@ Norce's API uses the OpenAI chat completions format. Create a key in the [Consol
 ```python
 from openai import OpenAI
 
-client = OpenAI(base_url="https://norce-agent.netlify.app/api/v1", api_key="norce_…")
+client = OpenAI(base_url="https://norceagent.com/api/v1", api_key="norce_…")
 reply = client.chat.completions.create(
     model="anthropic/claude-sonnet-5.5",
     messages=[{"role": "user", "content": "Hello"}],
@@ -278,7 +289,7 @@ reply = client.chat.completions.create(
 print(reply.choices[0].message.content)
 ```
 
-The full reference is on the [API page](https://norce-agent.netlify.app/developers).
+The full reference is on the [API page](https://norceagent.com/developers).
 
 ## Repository map
 
