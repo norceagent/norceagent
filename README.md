@@ -31,6 +31,12 @@ spot from a vault only you can withdraw from, or perps in your own Hyperliquid a
 
 <p align="center"><img src="assets/banner.png" alt="Norce: trade with an agent, think with any model" width="100%"></p>
 
+<p align="center">
+<b>$NORCE is live on Elysium Mainnet</b><br>
+CA: <a href="https://elysium.kinetiq.xyz/explorer/address/0x528bd0520a3e568252653115df608058c6f6aaee"><code>0x528bd0520a3e568252653115df608058c6f6aaee</code></a><br>
+<sub>The only official contract address, also on <a href="https://norceagent.com/token">norceagent.com/token</a>.</sub>
+</p>
+
 <details>
 <summary><b>Contents</b></summary>
 
