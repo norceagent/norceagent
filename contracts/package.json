@@ -1,7 +1,7 @@
 {
   "name": "norce-contracts",
   "version": "1.0.0",
-  "description": "Norce smart contracts on Elysium: NorceVault, NorceVaultFactory, PoolTwapFeed and RamsesSwapAdapter",
+  "description": "Norce smart contracts on Elysium: NorceVault, NorceVaultFactory, PoolTwapFeed, RamsesSwapAdapter and NorceLPVault",
   "scripts": {
     "test": "hardhat test",
     "build": "hardhat compile",

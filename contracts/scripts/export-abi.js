@@ -9,6 +9,8 @@ const CONTRACTS = [
   ["elysium/PoolTwapFeed.sol", "PoolTwapFeed"],
   ["elysium/PoolTwapFeed.sol", "FixedUsdFeed"],
   ["elysium/RamsesSwapAdapter.sol", "RamsesSwapAdapter"],
+  ["elysium/NorceLPVault.sol", "NorceLPVault"],
+  ["elysium/NorceLPVault.sol", "NorceLPVaultFactory"],
 ];
 
 fs.mkdirSync(OUT, { recursive: true });

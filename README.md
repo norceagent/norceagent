@@ -145,6 +145,19 @@ Elysium has no Chainlink feeds yet. Rather than trust the keeper's price, each t
 
 A pool average is a weaker guard than an oracle network. That is one reason for the beta cap.
 
+## LP vault
+
+[`NorceLPVault`](contracts/contracts/elysium/NorceLPVault.sol) is a second kind of vault: one wallet's liquidity position in the Ramses V3 USDC/WHYPE pool, kept in range by the keeper. Each wallet creates its own through `NorceLPVaultFactory`.
+
+| | Owner | Keeper | Anyone else |
+|---|---|---|---|
+| Deposit (with an optional balancing swap, minimum output set by the owner) | ✅ | ❌ | ❌ |
+| Move the band (`rebalance`) | ✅ | ✅ once per interval (at least 15 min), within the owner's width bounds | ❌ |
+| Exit the pool, withdraw, withdraw as native HYPE | ✅ any time, even while paused | ❌ | ❌ |
+| Pause, change limits, replace or remove the keeper | ✅ | ❌ | ❌ |
+
+Every band move is checked on-chain: the range is on the pool's tick spacing, its width is within the owner's bounds, the current price is inside it, and the pool's tick is within `maxDeviationTicks` of its own 30-minute average, so nobody can move a band into a price they just pushed. The pool calls back into the vault only during the vault's own mint or swap. Fees collected are tracked on-chain (`feesEarned0`, `feesEarned1`).
+
 ## What the app does
 
 The website and the keeper are not in this repository; this is what they do with the contracts.
@@ -190,6 +203,7 @@ Every token the vault can trade on Elysium, against **USDC**. Read from [`contra
 | Elysium (99901) | RamsesSwapAdapter | [`0xd7AEB2500279DCe6482347137Dc71b593D95Ea2e`](https://elysium.kinetiq.xyz/explorer/address/0xd7AEB2500279DCe6482347137Dc71b593D95Ea2e) |
 | Elysium (99901) | FixedUsdFeed USDC/USD | [`0xa6B650ac0aaF5Fe724082FB92Df39a828bC46D71`](https://elysium.kinetiq.xyz/explorer/address/0xa6B650ac0aaF5Fe724082FB92Df39a828bC46D71) |
 | Elysium (99901) | PoolTwapFeed HYPE/USD | [`0x7a8773e91694A7538F1Fa7097a7C755523Fe6Ab1`](https://elysium.kinetiq.xyz/explorer/address/0x7a8773e91694A7538F1Fa7097a7C755523Fe6Ab1) |
+| Elysium (99901) | NorceLPVaultFactory | [`0x25220e0f0658F190c733cc10a558298BD7F1C1BD`](https://elysium.kinetiq.xyz/explorer/address/0x25220e0f0658F190c733cc10a558298BD7F1C1BD) |
 
 ## Verify it yourself
 
@@ -275,7 +289,7 @@ The full reference is on the [API page](https://norce-agent.netlify.app/develope
 | Path | What it holds |
 |---|---|
 | `contracts/contracts/` | `NorceVault` and `NorceVaultFactory` |
-| `contracts/contracts/elysium/` | `PoolTwapFeed`, `FixedUsdFeed` and `RamsesSwapAdapter` |
+| `contracts/contracts/elysium/` | `PoolTwapFeed`, `FixedUsdFeed`, `RamsesSwapAdapter`, `NorceLPVault` and `NorceLPVaultFactory` |
 | `contracts/config/` | The tokens, pools and router on Elysium, all checked on chain |
 | `contracts/scripts/` | The deploy script and the ABI export |
 | `contracts/test/` | Unit tests and tests against a local fork of Elysium |

@@ -7,5 +7,7 @@
   "stableFeed": "0xa6B650ac0aaF5Fe724082FB92Df39a828bC46D71",
   "feeds": {
     "HYPE": "0x7a8773e91694A7538F1Fa7097a7C755523Fe6Ab1"
-  }
+  },
+  "lpFactory": "0x25220e0f0658F190c733cc10a558298BD7F1C1BD",
+  "lpDeployBlock": 13297338
 }
