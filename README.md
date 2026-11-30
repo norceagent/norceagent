@@ -176,7 +176,7 @@ flowchart LR
     D -->|live perps| G["Your own Hyperliquid account<br/>approved agent key, no withdrawals"]
 ```
 
-- **Your agent:** name it, pick what it trades (spot on Elysium or a Hyperliquid perpetual) and its strategy before you launch. Every change re-runs the backtest.
+- **Your agent:** name it, pick what it trades (spot on Elysium, a crypto perp on Hyperliquid, or a stock, index or commodity perp on Hyperliquid's XYZ dex such as Tesla, Nvidia, the S&P 500 or gold) and its strategy before you launch. Every change re-runs the backtest.
 - **Five strategies:** Momentum, Mean reversion, RSI reversal, Buy the dip and MA crossover, each with position size, stop loss, profit target, trailing stop and a daily loss pause.
 - **Strategy showdown:** under every backtest, all five strategies at a faster, the default and a slower speed, replayed on the same market and period with your sizing and risk rules. "Steady" marks the ones that traded and beat just holding in both halves of the period.
 - **AI copilot and AI review** with any of the models in the catalog, paid per message at the maker's list price. AI review only decides whether a new position opens; exits and stop losses always run.
