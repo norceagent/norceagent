@@ -30,9 +30,6 @@ the agent trades it every hour from a vault that only you can withdraw from.
 
 <p align="center"><img src="assets/banner.png" alt="Norce: you write the rule, the agent decides each hour, the vault checks every swap" width="100%"></p>
 
-> [!IMPORTANT]
-> **Beta.** The contracts have not had an independent security review yet. Until they do, the agent stops trading in any vault worth more than **$1,000**, and the factory deploys every vault with a $1,000 daily swap limit. Owners can always withdraw. Swaps on a blockchain cannot be undone, so start small.
-
 <details>
 <summary><b>Contents</b></summary>
 
