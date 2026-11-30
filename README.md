@@ -21,7 +21,6 @@ the agent trades it every hour from a vault that only you can withdraw from.
 <img alt="License MIT" src="https://img.shields.io/badge/license-MIT-1c1c1e">
 <img alt="Solidity 0.8.24" src="https://img.shields.io/badge/solidity-0.8.24-363636">
 <img alt="Elysium 99901" src="https://img.shields.io/badge/Elysium-99901-1f1c18">
-<img alt="Audit: not yet" src="https://img.shields.io/badge/audit-not%20yet-a89f91">
 </p>
 
 <p align="center">
@@ -81,7 +80,7 @@ Each user deploys one `NorceVault` through the `NorceVaultFactory`. The **owner*
 | Stop a token from being traded | ✅ | ❌ | ❌ | ❌ |
 | Add a new token, pool or router | ❌ | ❌ | ❌ | ❌ |
 | Swap USDC ⇄ a listed token, inside the limits | ❌ | ✅ | ❌ | ❌ |
-| Set the beta cap that stops the keeper in large vaults | ❌ | ❌ | ✅ | ❌ |
+| Set the vault cap that stops the keeper in large vaults | ❌ | ❌ | ✅ | ❌ |
 | Choose the keeper that *new* vaults start with | ❌ | ❌ | ✅ | ❌ |
 | Give up the admin role for good (`transferAdmin(0)`) | ❌ | ❌ | ✅ | ❌ |
 
@@ -125,7 +124,7 @@ Each check is in [`NorceVault.swap`](contracts/contracts/NorceVault.sol). If one
 | 2 | Exactly one side is USDC, and the token is listed and enabled | `PairNotAllowed`, `TokenNotAllowed` |
 | 3 | The swap goes through the one pool pinned for that token (fixed router and tick spacing) | built in |
 | 4 | Both prices are positive and younger than the feed's staleness limit | `BadOraclePrice`, `StaleOraclePrice` |
-| 5 | The vault's total value is under the factory's beta cap | `AboveBetaCap` |
+| 5 | The vault's total value is under the factory's vault cap | `AboveBetaCap` |
 | 6 | The swap fits in what is left of the rolling 24-hour USD limit | `DailyLimitExceeded` |
 | 7 | The output is at least the feed's value minus the slippage limit (or the keeper's own floor, if higher) | `InsufficientOutput` |
 | 8 | The vault's own balances moved by exactly the amounts claimed | `BadBalanceChange` |
@@ -140,7 +139,7 @@ Elysium has no Chainlink feeds yet. Rather than trust the keeper's price, each t
 - `FixedUsdFeed` (same file) prices USDC at exactly $1.
 - [`RamsesSwapAdapter`](contracts/contracts/elysium/RamsesSwapAdapter.sol) speaks Uniswap SwapRouter02's `exactInputSingle` so the vault works unchanged with Ramses V3, where pools are keyed by tick spacing. It has no owner and no state: it only moves what the vault approved for that one call and sends the output straight back to the vault.
 
-A pool average is a weaker guard than an oracle network. That is one reason for the beta cap.
+A pool average is a weaker guard than an oracle network. That is one reason for the vault cap.
 
 ## LP vault
 
@@ -220,7 +219,7 @@ What the tests cover:
 | Only allows stablecoin pairs and listed tokens | Rejects a swap whose keeper floor is above what the pool gives |
 | Rejects stale or broken prices | Only the keeper can swap, only the owner can withdraw |
 | Caps total swap value per rolling 24 hours | |
-| Stops the agent above the beta cap, never the owner | |
+| Stops the agent above the vault cap, never the owner | |
 | Owner withdraws anything, even while paused; nobody else can | |
 | Only the keeper trades; the owner can revoke it or disable a token | |
 | Caps slippage at 5%, one vault per owner, admin powers limited | |
@@ -330,9 +329,9 @@ No. The contract has no fee logic. You pay network gas for your own transactions
 </details>
 
 <details>
-<summary><b>Why is there a beta cap?</b></summary>
+<summary><b>Why is there a vault cap?</b></summary>
 
-Because the contracts are not audited yet. Above the cap the keeper stops, so a bug cannot cost more than a small vault holds. The owner is never stopped.
+Above the cap the keeper stops, so a bug cannot cost more than a small vault holds. The owner is never stopped.
 </details>
 
 ## Security
