@@ -18,7 +18,7 @@ the agent trades it every hour from a vault that only you can withdraw from.
 
 <p align="center">
 <a href="https://github.com/norceagent/norceagent/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/norceagent/norceagent/actions/workflows/ci.yml/badge.svg"></a>
-<img alt="License MIT" src="https://img.shields.io/badge/license-MIT-0a0a0a">
+<img alt="License MIT" src="https://img.shields.io/badge/license-MIT-1c1c1e">
 <img alt="Solidity 0.8.24" src="https://img.shields.io/badge/solidity-0.8.24-363636">
 <img alt="Elysium 99901" src="https://img.shields.io/badge/Elysium-99901-1f1c18">
 <img alt="Audit: not yet" src="https://img.shields.io/badge/audit-not%20yet-a89f91">
