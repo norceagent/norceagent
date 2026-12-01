@@ -14,6 +14,7 @@ spot from a vault only you can withdraw from, or perps in your own Hyperliquid a
 <a href="https://norceagent.com/docs">Docs</a> ·
 <a href="https://x.com/norceagent">X</a> ·
 <a href="#the-norce-api">API</a> ·
+<a href="#mcp-server">MCP</a> ·
 <a href="#eight-checks-on-every-swap">The checks</a> ·
 <a href="#verify-it-yourself">Verify it yourself</a>
 </p>
@@ -53,6 +54,7 @@ CA: <a href="https://elysium.kinetiq.xyz/explorer/address/0x528bd0520a3e56825265
 - [Quick start](#quick-start)
 - [Deploy your own factory](#deploy-your-own-factory)
 - [The Norce API](#the-norce-api)
+- [MCP server](#mcp-server)
 - [Repository map](#repository-map)
 - [FAQ](#faq)
 - [Security](#security)
@@ -297,6 +299,26 @@ print(reply.choices[0].message.content)
 
 The full reference is on the [API page](https://norceagent.com/developers).
 
+## MCP server
+
+Use Norce from Claude, Cursor or any MCP app: find markets, backtest a strategy written in one sentence, launch a paper agent, and check or pause your agents in the chat. This repository is the server: Node 18 or later, no dependencies.
+
+```json
+{
+  "mcpServers": {
+    "norce": {
+      "command": "npx",
+      "args": ["-y", "github:norceagent/norceagent"],
+      "env": { "NORCE_API_KEY": "norce_…" }
+    }
+  }
+}
+```
+
+Claude Code: `claude mcp add norce -e NORCE_API_KEY=norce_… -- npx -y github:norceagent/norceagent`
+
+Markets, backtests and the leaderboard work without a key. The server never starts or resumes a live agent; real money starts only on norceagent.com. Tools and details are in [mcp/README.md](mcp/README.md).
+
 ## Repository map
 
 | Path | What it holds |
@@ -307,6 +329,7 @@ The full reference is on the [API page](https://norceagent.com/developers).
 | `contracts/scripts/` | The deploy script and the ABI export |
 | `contracts/test/` | Unit tests and tests against a local fork of Elysium |
 | `abi/` | The contract ABIs as JSON |
+| `mcp/` | The Norce MCP server (`package.json` at the root runs it) |
 | `deployments/` | Deployed addresses |
 | `assets/` | Images for this README |
 | `.devcontainer/`, `.github/` | Codespaces setup and CI |

@@ -1,0 +1,48 @@
+# Norce MCP server
+
+Use Norce from Claude, Cursor or any MCP app: find markets, backtest a strategy written in one sentence, launch a paper agent, and check or pause your agents without leaving the chat.
+
+## Install
+
+Create an API key at [norceagent.com/console](https://norceagent.com/console), then add the server.
+
+**Claude Desktop, Cursor and other MCP apps** (`claude_desktop_config.json`, `.cursor/mcp.json`):
+
+```json
+{
+  "mcpServers": {
+    "norce": {
+      "command": "npx",
+      "args": ["-y", "github:norceagent/norceagent"],
+      "env": { "NORCE_API_KEY": "norce_…" }
+    }
+  }
+}
+```
+
+**Claude Code:**
+
+```
+claude mcp add norce -e NORCE_API_KEY=norce_… -- npx -y github:norceagent/norceagent
+```
+
+Node 18 or later. No dependencies. Markets, backtests and the leaderboard work without a key.
+
+## Tools
+
+| Tool | What it does | Key |
+|---|---|---|
+| `norce_markets` | Spot on Elysium, crypto perps and stock, index and commodity perps on Hyperliquid, with the ids strategies use | |
+| `norce_backtest` | A strategy in one sentence (or a config), backtested on real hourly prices against holding | |
+| `norce_launch_paper_agent` | Starts a paper agent with virtual money on your account | yes |
+| `norce_my_agents` | Your agents: mode, return, return against holding, open position, last note | yes |
+| `norce_agent` | One agent's settings, results and recent log | |
+| `norce_pause_agent` | Stops new trades; an open position stays open | yes |
+| `norce_resume_agent` | Resumes a paper agent | yes |
+| `norce_leaderboard` | Top public agents against holding | |
+
+## Safety
+
+The server never starts or resumes a live agent. Real money starts and restarts only on norceagent.com, where you sign with your own wallet. An API key can pause a live agent but cannot restart it, withdraw, or move funds. Revoke a key in the Console at any time.
+
+Past results on historical prices do not predict live results.
