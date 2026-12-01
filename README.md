@@ -173,7 +173,7 @@ Every band move is checked on-chain: the range is on the pool's tick spacing, it
 - when the fee is in NORCE (most buys), it goes to `0x…dEaD` inside the swap;
 - when it is in HYPE (most sells), the hook keeps it in `pendingHype`, and `buyAndBurn` (keeper or owner, with a minimum output) buys NORCE in the same pool and burns it. That HYPE cannot be withdrawn by anyone.
 
-The hook also has its own `swap` entry, which the site uses at [norceagent.com/burn](https://norceagent.com/burn); it takes the same fee, since the PoolManager does not call a hook for swaps the hook makes itself. The owner can add and remove protocol liquidity (seeded from the creator fee) until it calls `lockLiquidity`, after which that liquidity can never leave. Fork tests run against the live PoolManager: `FORK=1 FORK_CHAIN=elysium npx hardhat test test/v4-burn-hook.fork.test.js`. Not audited by an outside firm yet.
+The hook also has its own `swap` entry, which the site uses at [norceagent.com/hooks](https://norceagent.com/hooks); it takes the same fee, since the PoolManager does not call a hook for swaps the hook makes itself. The owner can add and remove protocol liquidity (seeded from the creator fee) until it calls `lockLiquidity`, after which that liquidity can never leave. Fork tests run against the live PoolManager: `FORK=1 FORK_CHAIN=elysium npx hardhat test test/v4-burn-hook.fork.test.js`. Not audited by an outside firm yet.
 
 ## What the app does
 

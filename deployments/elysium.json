@@ -31,6 +31,7 @@
     "lpFee": 10000,
     "burnBps": 50,
     "tickSpacing": 200,
-    "deployBlock": 14858336
+    "deployBlock": 14858336,
+    "priceNudge": "0x2fAb1EBa20829DCb4d50CCAe9CC0e4b3F233bc02"
   }
 }
