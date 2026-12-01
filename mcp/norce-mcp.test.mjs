@@ -92,3 +92,61 @@ test("speaks JSON-RPC over stdio", async () => {
   });
   assert.deepEqual(JSON.parse(out), { jsonrpc: "2.0", id: 7, result: {} });
 });
+
+const MODELS = { object: "list", data: [
+  { id: "anthropic/claude-sonnet-5.5", object: "model", owned_by: "Anthropic", name: "Claude Sonnet 5.5", kind: "chat", context_length: 1000000, pricing: { input_per_m: 2, output_per_m: 10, image_output_per_m: 0 } },
+  { id: "google/gemini-3.1-flash-image", object: "model", owned_by: "Google", name: "Gemini 3.1 Flash Image", kind: "image", context_length: 131072, pricing: { input_per_m: 0.5, output_per_m: 3, image_output_per_m: 60 } },
+] };
+
+test("models list with list prices, filtered", async () => {
+  mockFetch({ "GET /api/v1/models": [200, MODELS] });
+  const all = (await call("norce_models")).structuredContent;
+  assert.equal(all.total, 2);
+  assert.deepEqual(all.models[0].listPerMillion, { input: 2, output: 10 });
+  const img = (await call("norce_models", { kind: "image" })).structuredContent;
+  assert.deepEqual(img.models.map((m) => m.id), ["google/gemini-3.1-flash-image"]);
+  assert.equal(img.models[0].listPerMillion.imageOutput, 60);
+});
+
+test("ask needs a key, sends the model and reports cost beside list price", async () => {
+  delete process.env.NORCE_API_KEY;
+  mockFetch({ "GET /api/v1/models": [200, MODELS] });
+  assert.equal((await call("norce_ask", { model: "anthropic/claude-sonnet-5.5", prompt: "hi" })).isError, true);
+  process.env.NORCE_API_KEY = "norce_test";
+  let sent;
+  mockFetch({
+    "GET /api/v1/models": [200, MODELS],
+    "POST /api/v1/chat/completions": (init) => { sent = { body: JSON.parse(init.body), auth: init.headers.authorization }; return [200, { choices: [{ message: { content: "Hello" } }], usage: { prompt_tokens: 10, completion_tokens: 5, cost: 0.00004, list_cost: 0.00008, discount: 0.00004 } }]; },
+  });
+  const r = (await call("norce_ask", { model: "Claude Sonnet 5.5", prompt: "hi", system: "be brief" })).structuredContent;
+  assert.equal(sent.auth, "Bearer norce_test");
+  assert.equal(sent.body.model, "anthropic/claude-sonnet-5.5");
+  assert.deepEqual(sent.body.messages.map((m) => m.role), ["system", "user"]);
+  assert.equal(r.answer, "Hello");
+  assert.deepEqual(r.cost, { chargedUsd: 0.00004, listUsd: 0.00008, discountUsd: 0.00004, note: "Half off as a $NORCE holder", inTokens: 10, outTokens: 5 });
+  assert.equal((await call("norce_ask", { model: "nope/model", prompt: "hi" })).isError, true);
+});
+
+test("NORCE_MAX_USD refuses an answer that could cost more", async () => {
+  process.env.NORCE_API_KEY = "norce_test";
+  process.env.NORCE_MAX_USD = "0.001";
+  mockFetch({ "GET /api/v1/models": [200, MODELS] });
+  const r = await call("norce_ask", { model: "anthropic/claude-sonnet-5.5", prompt: "hi", max_tokens: 4000 });
+  assert.equal(r.isError, true);
+  assert.match(r.content[0].text, /NORCE_MAX_USD/);
+  delete process.env.NORCE_MAX_USD;
+});
+
+test("image returns MCP image content, not base64 in the text", async () => {
+  process.env.NORCE_API_KEY = "norce_test";
+  mockFetch({
+    "GET /api/v1/models": [200, MODELS],
+    "POST /api/v1/chat/completions": [200, { choices: [{ message: { content: "", images: [{ type: "image_url", image_url: { url: "data:image/png;base64,AAAA" } }] } }], usage: { prompt_tokens: 8, completion_tokens: 1290, cost: 0.08, list_cost: 0.08, discount: 0 } }],
+  });
+  const res = await call("norce_image", { prompt: "a boat" });
+  assert.equal(res.isError, false);
+  assert.deepEqual(res.content[1], { type: "image", data: "AAAA", mimeType: "image/png" });
+  assert.ok(!res.content[0].text.includes("AAAA"));
+  assert.equal(res.structuredContent.imageCount, 1);
+  assert.equal(res.structuredContent.cost.discountUsd, undefined);
+});

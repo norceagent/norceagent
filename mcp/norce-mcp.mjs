@@ -1,8 +1,11 @@
 #!/usr/bin/env node
-// Norce MCP server: lets Claude, Cursor and other MCP apps find markets, backtest a strategy written in plain English,
-// launch paper agents and watch or pause your agents on norceagent.com. No dependencies; speaks MCP over stdio.
+// Norce MCP server: lets Claude, Cursor and other MCP apps use every Norce AI model at its list price, find markets,
+// backtest a strategy written in plain English, launch paper agents and watch or pause your agents on norceagent.com.
+// No dependencies; speaks MCP over stdio.
 //
-//   NORCE_API_KEY  a key from norceagent.com/console (needed for your own agents; markets and backtests work without it)
+//   NORCE_API_KEY  a key from norceagent.com/console (needed to ask a model and for your own agents; the model list,
+//                  markets and backtests work without it)
+//   NORCE_MAX_USD  optional: refuse any single model answer whose worst case would cost more than this (USD)
 //   NORCE_URL      defaults to https://norceagent.com
 //
 // It never starts a live agent and never resumes one: real money starts and restarts only on norceagent.com.
@@ -10,7 +13,7 @@ import { createInterface } from "node:readline";
 import { realpathSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
-export const VERSION = "1.0.0";
+export const VERSION = "1.1.0";
 const PROTOCOL = "2025-06-18";
 
 const base = () => (process.env.NORCE_URL || "https://norceagent.com").replace(/\/+$/, "");
@@ -56,6 +59,41 @@ function agentRow(a, logs = 0) {
 }
 
 const DAYS = [7, 30, 90, 180];
+const usd = (n) => (typeof n === "number" && Number.isFinite(n) ? Number(n.toFixed(6)) : null);
+const perM = (n) => (typeof n === "number" ? Number(n.toFixed(4)) : null);
+
+async function models() {
+  const { data = [] } = await api("/api/v1/models");
+  return data;
+}
+/** Worst-case cost of one call: the whole prompt in, every allowed token out (images priced per output token too). */
+function worstCase(m, promptChars, maxTokens) {
+  const p = m.pricing ?? {};
+  const inTok = Math.ceil(promptChars / 3) + 200;
+  const out = m.kind === "image" ? (p.image_output_per_m ?? 0) : (p.output_per_m ?? 0);
+  return (inTok * (p.input_per_m ?? 0) + maxTokens * out) / 1e6;
+}
+async function complete({ model, prompt, system, max_tokens }) {
+  if (!model || !prompt) throw new Error("Give a model id (see norce_models) and a prompt.");
+  if (!key()) throw new Error("Set NORCE_API_KEY to a key from norceagent.com/console. Answers are paid from your Norce balance, or per message from your wallet if you turned that on.");
+  const list = await models();
+  const m = list.find((x) => x.id === model) ?? list.find((x) => x.name?.toLowerCase() === String(model).toLowerCase());
+  if (!m) throw new Error(`"${model}" is not a Norce model. norce_models lists them.`);
+  const maxTokens = Math.min(Math.max(1, Number(max_tokens) || 1024), 8192);
+  const cap = Number(process.env.NORCE_MAX_USD);
+  const worst = worstCase(m, String(prompt).length + String(system ?? "").length, maxTokens);
+  if (cap > 0 && worst > cap) throw new Error(`This answer could cost up to ${worst.toFixed(4)}, above your NORCE_MAX_USD of ${cap}. Lower max_tokens or pick a cheaper model.`);
+  const messages = [...(system ? [{ role: "system", content: String(system) }] : []), { role: "user", content: String(prompt) }];
+  const r = await api("/api/v1/chat/completions", { method: "POST", auth: true, body: { model: m.id, messages, max_tokens: maxTokens } });
+  const msg = r.choices?.[0]?.message ?? {};
+  const u = r.usage ?? {};
+  const cost = usd(u.cost), listUsd = usd(u.list_cost ?? u.cost), discount = usd(u.discount ?? 0);
+  return {
+    model: m.name ?? m.id, modelId: m.id, answer: msg.content ?? "", images: (msg.images ?? []).map((i) => i.image_url?.url).filter(Boolean),
+    cost: { chargedUsd: cost, listUsd, ...(discount ? { discountUsd: discount, note: "Half off as a $NORCE holder" } : {}), inTokens: u.prompt_tokens, outTokens: u.completion_tokens },
+  };
+}
+
 
 export const TOOLS = [
   {
@@ -165,6 +203,50 @@ export const TOOLS = [
       return { total, agents: agents.slice(0, Math.min(Math.max(1, Number(limit) || 10), 50)).map((a) => { const { url, ...r } = agentRow(a); return r; }) };
     },
   },
+  {
+    name: "norce_models",
+    description: "List every AI model on Norce (Claude, GPT, Gemini, Grok, DeepSeek, Kimi, Qwen, GLM, MiniMax, Mistral, Llama and image models) with its list price per million tokens. Norce charges each maker's list price with no markup; wallets holding 1,000,000 $NORCE pay half. No key needed.",
+    inputSchema: { type: "object", properties: {
+      query: { type: "string", description: "Filter by name, maker or id, e.g. 'claude' or 'gemini'." },
+      kind: { type: "string", enum: ["chat", "image"], description: "Only chat or only image models." },
+    } },
+    annotations: { readOnlyHint: true, openWorldHint: true },
+    async run({ query = "", kind }) {
+      const q = String(query).toLowerCase();
+      const rows = (await models())
+        .filter((m) => (!kind || m.kind === kind) && (!q || `${m.name} ${m.owned_by} ${m.id}`.toLowerCase().includes(q)))
+        .map((m) => ({ id: m.id, name: m.name, maker: m.owned_by, kind: m.kind, contextTokens: m.context_length,
+          listPerMillion: { input: perM(m.pricing?.input_per_m), output: perM(m.pricing?.output_per_m), ...(m.kind === "image" ? { imageOutput: perM(m.pricing?.image_output_per_m) } : {}) } }));
+      return { total: rows.length, currency: "USD", note: "List price per 1M tokens. Each answer reports what it cost next to the list price.", models: rows };
+    },
+  },
+  {
+    name: "norce_ask",
+    description: "Ask any Norce model (see norce_models) and get its answer, with what it cost next to the list price. The model's provider receives the question only: Norce removes your wallet, IP and device and sends it under its own key. Paid from your Norce balance, or per message from your wallet if you turned that on. Needs NORCE_API_KEY; NORCE_MAX_USD caps a single answer.",
+    inputSchema: { type: "object", required: ["model", "prompt"], properties: {
+      model: { type: "string", description: "A model id from norce_models, e.g. anthropic/claude-sonnet-5.5 or openai/gpt-6.2-sol." },
+      prompt: { type: "string", description: "The question or task." },
+      system: { type: "string", description: "Optional system instructions." },
+      max_tokens: { type: "number", description: "Most output tokens (default 1024, max 8192)." },
+    } },
+    annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
+    async run(args) { const r = await complete(args); const { images, ...rest } = r; return images.length ? { ...rest, imageCount: images.length } : rest; },
+  },
+  {
+    name: "norce_image",
+    description: "Make a picture with a Norce image model (see norce_models with kind 'image'). Returns the image and what it cost next to the list price. Needs NORCE_API_KEY.",
+    inputSchema: { type: "object", required: ["prompt"], properties: {
+      prompt: { type: "string", description: "What the picture should show." },
+      model: { type: "string", description: "An image model id (default google/gemini-3.1-flash-image)." },
+    } },
+    annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
+    async run({ prompt, model = "google/gemini-3.1-flash-image" }) {
+      const r = await complete({ model, prompt, max_tokens: 4096 });
+      if (!r.images.length) throw new Error(r.answer || "The model returned no image.");
+      const { images, answer, ...rest } = r;
+      return { ...rest, ...(answer ? { caption: answer } : {}), imageCount: images.length, _images: images };
+    },
+  },
 ];
 
 /** Answers one JSON-RPC message; returns the reply, or null for notifications. */
@@ -178,7 +260,7 @@ export async function handle(msg) {
         protocolVersion: typeof params.protocolVersion === "string" ? params.protocolVersion : PROTOCOL,
         capabilities: { tools: { listChanged: false } },
         serverInfo: { name: "norce", title: "Norce", version: VERSION },
-        instructions: "Norce turns a one-sentence trading strategy into an agent. Use norce_markets to find market ids, norce_backtest before suggesting a strategy, and norce_launch_paper_agent to try it with virtual money. Live trading is started only by the user on norceagent.com.",
+        instructions: "Norce gives you every major AI model at its list price, and turns a one-sentence trading strategy into an agent. Use norce_models to see the models and prices, norce_ask to ask one and norce_image for a picture; each answer reports its cost beside the list price. Use norce_markets to find market ids, norce_backtest before suggesting a strategy, and norce_launch_paper_agent to try it with virtual money. Live trading is started only by the user on norceagent.com.",
       });
     case "ping":
       return reply({});
@@ -188,8 +270,9 @@ export async function handle(msg) {
       const tool = TOOLS.find((t) => t.name === params.name);
       if (!tool) return fail(-32602, `Unknown tool: ${params.name}`);
       try {
-        const out = await tool.run(params.arguments ?? {});
-        return reply({ content: [{ type: "text", text: JSON.stringify(out, null, 2) }], structuredContent: out, isError: false });
+        const { _images = [], ...out } = await tool.run(params.arguments ?? {});
+        const pics = _images.map((u) => /^data:([^;]+);base64,(.+)$/.exec(u)).filter(Boolean).map(([, mimeType, data]) => ({ type: "image", data, mimeType }));
+        return reply({ content: [{ type: "text", text: JSON.stringify(out, null, 2) }, ...pics], structuredContent: out, isError: false });
       } catch (e) {
         return reply({ content: [{ type: "text", text: e.message || String(e) }], isError: true });
       }

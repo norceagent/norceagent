@@ -316,7 +316,7 @@ The full reference is on the [API page](https://norceagent.com/developers).
 
 ## MCP server
 
-Use Norce from Claude, Cursor or any MCP app: find markets, backtest a strategy written in one sentence, launch a paper agent, and check or pause your agents in the chat. This repository is the server: Node 18 or later, no dependencies.
+Use Norce from Claude, Cursor or any MCP app: ask any Norce AI model at its list price, with each answer's cost beside it, make pictures, find markets, backtest a strategy written in one sentence, launch a paper agent, and check or pause your agents in the chat. This repository is the server: Node 18 or later, no dependencies.
 
 ```json
 {
@@ -332,7 +332,7 @@ Use Norce from Claude, Cursor or any MCP app: find markets, backtest a strategy 
 
 Claude Code: `claude mcp add norce -e NORCE_API_KEY=norce_… -- npx -y github:norceagent/norceagent`
 
-Markets, backtests and the leaderboard work without a key. The server never starts or resumes a live agent; real money starts only on norceagent.com. Tools and details are in [mcp/README.md](mcp/README.md).
+The model list, markets, backtests and the leaderboard work without a key; answers are paid from your Norce balance, and `NORCE_MAX_USD` caps a single answer. The server never starts or resumes a live agent; real money starts only on norceagent.com. Tools and details are in [mcp/README.md](mcp/README.md).
 
 ## Repository map
 

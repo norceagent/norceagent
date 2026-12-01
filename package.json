@@ -1,7 +1,7 @@
 {
   "name": "norceagent",
-  "version": "1.0.0",
-  "description": "Norce MCP server: markets, plain-English backtests, paper agents and your Norce agents in Claude, Cursor and other MCP apps",
+  "version": "1.1.0",
+  "description": "Norce MCP server: every Norce AI model at list price, markets, plain-English backtests, paper agents and your Norce agents in Claude, Cursor and other MCP apps",
   "type": "module",
   "bin": {
     "norce-mcp": "mcp/norce-mcp.mjs"
