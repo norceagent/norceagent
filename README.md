@@ -3,7 +3,7 @@
 <p align="center"><b>Trade with an agent. Think with any model.</b></p>
 
 <p align="center">
-A no-code trading agent on Elysium and Hyperliquid, with 30 AI models on the same wallet.<br>
+A no-code trading agent on Elysium and Hyperliquid, with 40 AI models on the same wallet.<br>
 Write the strategy in one sentence, backtest it on real hourly prices, then run it on paper or live:<br>
 spot from a vault only you can withdraw from, or perps in your own Hyperliquid account.
 </p>
