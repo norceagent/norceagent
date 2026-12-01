@@ -35,7 +35,8 @@ spot from a vault only you can withdraw from, or perps in your own Hyperliquid a
 <p align="center">
 <b>$NORCE is live on Elysium Mainnet</b><br>
 CA: <a href="https://elysium.kinetiq.xyz/explorer/address/0x528bd0520a3e568252653115df608058c6f6aaee"><code>0x528bd0520a3e568252653115df608058c6f6aaee</code></a><br>
-<sub>The only official contract address, also on <a href="https://norceagent.com/token">norceagent.com/token</a>.</sub>
+<sub>The only official contract address, also on <a href="https://norceagent.com/token">norceagent.com/token</a>.</sub><br>
+<sub>Holders of 1,000,000 $NORCE or more pay half the list price for every AI model on Norce.</sub>
 </p>
 
 <details>
@@ -185,7 +186,7 @@ flowchart LR
 - **Paper, live spot and live perps** from the same builder.
 - **Deposit and withdraw on Hyperliquid without leaving Norce:** from or to Elysium (USDC or HYPE, through Relay, in seconds) or Arbitrum (Hyperliquid's own bridge). Your wallet signs; Norce never holds the funds.
 - **LP vault:** earn the HYPE/USDC pool's fees while the keeper keeps your band around the price (see [LP vault](#lp-vault)).
-- **Norce Chat:** 30 chat and image models from 11 makers at their list price, with your wallet, IP and device taken off before the request leaves. General mode reads links you paste and searches the web when it needs to.
+- **Norce Chat:** 30 chat and image models from 11 makers at their list price (half price for wallets holding 1,000,000 $NORCE or more), with your wallet, IP and device taken off before the request leaves. General mode reads links you paste and searches the web when it needs to.
 - **OpenAI-compatible API** on the same balance, and pay either from a USDC top-up or per message from your wallet after one signature.
 - **Share an agent** as a link. The settings ride in the URL; nothing is stored.
 
