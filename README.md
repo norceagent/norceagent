@@ -153,7 +153,7 @@ A pool average is a weaker guard than an oracle network. That is one reason for 
 
 ## LP vault
 
-[`NorceLPVault`](contracts/contracts/elysium/NorceLPVault.sol) is a second kind of vault: one wallet's liquidity position in the Ramses V3 USDC/WHYPE pool, kept in range by the keeper. Each wallet creates its own through `NorceLPVaultFactory`.
+[`NorceLPVault`](contracts/contracts/elysium/NorceLPVault.sol) is a second kind of vault: one wallet's liquidity position in one Ramses V3 pool, kept in range by the keeper. Each `NorceLPVaultFactory` is pinned to one pool, and each wallet creates its own vault there. Three pools have a factory: USDC/WHYPE, and two tokens launched on Montra, MONTRA/WHYPE and WHYPE/LiquidV (addresses in the deployments table). Every pool has WHYPE on one side, so HYPE goes in and comes out as native HYPE.
 
 | | Owner | Keeper | Anyone else |
 |---|---|---|---|
@@ -218,7 +218,9 @@ Every token the vault can trade on Elysium, against **USDC**. Read from [`contra
 | Elysium (99901) | RamsesSwapAdapter | [`0xd7AEB2500279DCe6482347137Dc71b593D95Ea2e`](https://elysium.kinetiq.xyz/explorer/address/0xd7AEB2500279DCe6482347137Dc71b593D95Ea2e) |
 | Elysium (99901) | FixedUsdFeed USDC/USD | [`0xa6B650ac0aaF5Fe724082FB92Df39a828bC46D71`](https://elysium.kinetiq.xyz/explorer/address/0xa6B650ac0aaF5Fe724082FB92Df39a828bC46D71) |
 | Elysium (99901) | PoolTwapFeed HYPE/USD | [`0x7a8773e91694A7538F1Fa7097a7C755523Fe6Ab1`](https://elysium.kinetiq.xyz/explorer/address/0x7a8773e91694A7538F1Fa7097a7C755523Fe6Ab1) |
-| Elysium (99901) | NorceLPVaultFactory | [`0x25220e0f0658F190c733cc10a558298BD7F1C1BD`](https://elysium.kinetiq.xyz/explorer/address/0x25220e0f0658F190c733cc10a558298BD7F1C1BD) |
+| Elysium (99901) | NorceLPVaultFactory USDC/WHYPE | [`0x25220e0f0658F190c733cc10a558298BD7F1C1BD`](https://elysium.kinetiq.xyz/explorer/address/0x25220e0f0658F190c733cc10a558298BD7F1C1BD) |
+| Elysium (99901) | NorceLPVaultFactory MONTRA/WHYPE | [`0xcA12ef1318F19c46C85c042af086C811c1Dc6f25`](https://elysium.kinetiq.xyz/explorer/address/0xcA12ef1318F19c46C85c042af086C811c1Dc6f25) |
+| Elysium (99901) | NorceLPVaultFactory WHYPE/LiquidV | [`0x42838076e39b3F1f56F1DEb9675fE74D14375472`](https://elysium.kinetiq.xyz/explorer/address/0x42838076e39b3F1f56F1DEb9675fE74D14375472) |
 
 ## Verify it yourself
 
