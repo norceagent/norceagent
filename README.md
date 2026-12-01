@@ -47,6 +47,7 @@ CA: <a href="https://elysium.kinetiq.xyz/explorer/address/0x528bd0520a3e56825265
 - [The life of one trade](#the-life-of-one-trade)
 - [Eight checks on every swap](#eight-checks-on-every-swap)
 - [Prices without Chainlink](#prices-without-chainlink)
+- [Burn pool (Uniswap v4 hook)](#burn-pool-uniswap-v4-hook)
 - [What the app does](#what-the-app-does)
 - [Screenshots](#screenshots)
 - [Markets](#markets)
@@ -165,6 +166,15 @@ A pool average is a weaker guard than an oracle network. That is one reason for 
 
 Every band move is checked on-chain: the range is on the pool's tick spacing, its width is within the owner's bounds, the current price is inside it, and the pool's tick is within `maxDeviationTicks` of its own 30-minute average, so nobody can move a band into a price they just pushed. The pool calls back into the vault only during the vault's own mint or swap. Fees collected are tracked on-chain (`feesEarned0`, `feesEarned1`).
 
+## Burn pool (Uniswap v4 hook)
+
+[`NorceBurnHook`](contracts/contracts/elysium/v4/NorceBurnHook.sol) is a Uniswap v4 hook on Elysium's PoolManager for one pool: native HYPE / NORCE, 1% LP fee. Every swap in that pool pays a 0.5% burn fee on top, fixed at deployment, whoever routes it:
+
+- when the fee is in NORCE (most buys), it goes to `0x…dEaD` inside the swap;
+- when it is in HYPE (most sells), the hook keeps it in `pendingHype`, and `buyAndBurn` (keeper or owner, with a minimum output) buys NORCE in the same pool and burns it. That HYPE cannot be withdrawn by anyone.
+
+The hook also has its own `swap` entry, which the site uses at [norceagent.com/burn](https://norceagent.com/burn); it takes the same fee, since the PoolManager does not call a hook for swaps the hook makes itself. The owner can add and remove protocol liquidity (seeded from the creator fee) until it calls `lockLiquidity`, after which that liquidity can never leave. Fork tests run against the live PoolManager: `FORK=1 FORK_CHAIN=elysium npx hardhat test test/v4-burn-hook.fork.test.js`. Not audited by an outside firm yet.
+
 ## What the app does
 
 The website and the keeper are not in this repository; this is what they do with the contracts.
@@ -223,6 +233,7 @@ Every token the vault can trade on Elysium, against **USDC**. Read from [`contra
 | Elysium (99901) | NorceLPVaultFactory MONTRA/WHYPE | [`0xcA12ef1318F19c46C85c042af086C811c1Dc6f25`](https://elysium.kinetiq.xyz/explorer/address/0xcA12ef1318F19c46C85c042af086C811c1Dc6f25) |
 | Elysium (99901) | NorceLPVaultFactory WHYPE/LiquidV | [`0x42838076e39b3F1f56F1DEb9675fE74D14375472`](https://elysium.kinetiq.xyz/explorer/address/0x42838076e39b3F1f56F1DEb9675fE74D14375472) |
 | Elysium (99901) | NorceLPVaultFactory NORCE/WHYPE | [`0xFC1Aede609034624C068A9eC977fEe97dF568D4B`](https://elysium.kinetiq.xyz/explorer/address/0xFC1Aede609034624C068A9eC977fEe97dF568D4B) |
+| Elysium (99901) | NorceBurnHook (Uniswap v4, HYPE/NORCE) | [`0x08912F27ca6676484fC29DF5C2B12C57E70CA044`](https://elysium.kinetiq.xyz/explorer/address/0x08912F27ca6676484fC29DF5C2B12C57E70CA044) |
 
 ## Verify it yourself
 

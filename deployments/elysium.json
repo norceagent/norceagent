@@ -23,5 +23,14 @@
       "factory": "0xFC1Aede609034624C068A9eC977fEe97dF568D4B",
       "deployBlock": 14821729
     }
+  },
+  "burnHook": {
+    "hook": "0x08912F27ca6676484fC29DF5C2B12C57E70CA044",
+    "poolId": "0xd11bc3f8fa08f8f0a4be1f30e7521bfe55691e857db29afe4878000684bd849b",
+    "poolManager": "0xe2e105d3f7209a9da11f83ccf3e7398a753823f1",
+    "lpFee": 10000,
+    "burnBps": 50,
+    "tickSpacing": 200,
+    "deployBlock": 14858336
   }
 }
