@@ -154,7 +154,7 @@ A pool average is a weaker guard than an oracle network. That is one reason for 
 
 ## LP vault
 
-[`NorceLPVault`](contracts/contracts/elysium/NorceLPVault.sol) is a second kind of vault: one wallet's liquidity position in one Ramses V3 pool, kept in range by the keeper. Each `NorceLPVaultFactory` is pinned to one pool, and each wallet creates its own vault there. Three pools have a factory: USDC/WHYPE, and two tokens launched on Montra, MONTRA/WHYPE and WHYPE/LiquidV (addresses in the deployments table). Every pool has WHYPE on one side, so HYPE goes in and comes out as native HYPE.
+[`NorceLPVault`](contracts/contracts/elysium/NorceLPVault.sol) is a second kind of vault: one wallet's liquidity position in one Ramses V3 pool, kept in range by the keeper. Each `NorceLPVaultFactory` is pinned to one pool, and each wallet creates its own vault there. Four pools have a factory: USDC/WHYPE; NORCE/WHYPE, a pool Norce created on Ramses on 2 Dec 2026 because the launchpad's Uniswap v4 NORCE/HYPE pool takes no outside liquidity ([script](contracts/scripts/create-norce-pool-elysium.js)); and two tokens launched on Montra, MONTRA/WHYPE and WHYPE/LiquidV (addresses in the deployments table). Every pool has WHYPE on one side, so HYPE goes in and comes out as native HYPE.
 
 | | Owner | Keeper | Anyone else |
 |---|---|---|---|
@@ -222,6 +222,7 @@ Every token the vault can trade on Elysium, against **USDC**. Read from [`contra
 | Elysium (99901) | NorceLPVaultFactory USDC/WHYPE | [`0x25220e0f0658F190c733cc10a558298BD7F1C1BD`](https://elysium.kinetiq.xyz/explorer/address/0x25220e0f0658F190c733cc10a558298BD7F1C1BD) |
 | Elysium (99901) | NorceLPVaultFactory MONTRA/WHYPE | [`0xcA12ef1318F19c46C85c042af086C811c1Dc6f25`](https://elysium.kinetiq.xyz/explorer/address/0xcA12ef1318F19c46C85c042af086C811c1Dc6f25) |
 | Elysium (99901) | NorceLPVaultFactory WHYPE/LiquidV | [`0x42838076e39b3F1f56F1DEb9675fE74D14375472`](https://elysium.kinetiq.xyz/explorer/address/0x42838076e39b3F1f56F1DEb9675fE74D14375472) |
+| Elysium (99901) | NorceLPVaultFactory NORCE/WHYPE | [`0xFC1Aede609034624C068A9eC977fEe97dF568D4B`](https://elysium.kinetiq.xyz/explorer/address/0xFC1Aede609034624C068A9eC977fEe97dF568D4B) |
 
 ## Verify it yourself
 

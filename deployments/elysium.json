@@ -18,6 +18,10 @@
     "liquidv-hype": {
       "factory": "0x42838076e39b3F1f56F1DEb9675fE74D14375472",
       "deployBlock": 14552076
+    },
+    "norce-hype": {
+      "factory": "0xFC1Aede609034624C068A9eC977fEe97dF568D4B",
+      "deployBlock": 14821729
     }
   }
 }

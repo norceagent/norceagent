@@ -15,6 +15,8 @@ const RAMSES_FACTORY = "0x29cd8852FF040CfE74fb20277A121eD1293AFb41";
 const PAIRS = {
   "montra-hype": { pool: "0xFAAF52394737A2CcA1853798E5641A6d8E7e4D92", token: "0x063F7Cc5339f92a5FD7BaF3D22233044FdA1F327", symbol: "MONTRA", spacing: 100n },
   "liquidv-hype": { pool: "0x3D364901a3d4Cb33597Fc76C60eA2A93a5E413fE", token: "0xd12609Ddb1CD18280C7C14fB2CB5091CFEa37f2D", symbol: "LiquidV", spacing: 500n },
+  // Created by Norce on 2 Dec 2026 (scripts/create-norce-pool-elysium.js): the launchpad's v4 pool takes no outside liquidity.
+  "norce-hype": { pool: "0x9F2C955c9073789f0369AEf041e69FC004762ba9", token: "0x528bd0520a3e568252653115df608058c6f6aaee", symbol: "NORCE", spacing: 200n },
 };
 
 async function main() {
