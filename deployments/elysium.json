@@ -33,5 +33,7 @@
     "tickSpacing": 200,
     "deployBlock": 14858336,
     "priceNudge": "0x2fAb1EBa20829DCb4d50CCAe9CC0e4b3F233bc02"
-  }
+  },
+  "trenchFactory": "0xe0E2117bCd38D534Fdc3bE4Ed90f49D5BEb99b77",
+  "trenchDeployBlock": 15408909
 }
