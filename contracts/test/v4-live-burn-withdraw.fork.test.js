@@ -3,7 +3,7 @@
 //   npx cross-env FORK=1 FORK_CHAIN=elysium hardhat test test/v4-live-burn-withdraw.fork.test.js
 const { expect } = require("chai");
 const { ethers, network } = require("hardhat");
-const dep = require("../../app/src/lib/deployment-elysium.json");
+const dep = require("../../deployments/elysium.json");
 
 const run = process.env.FORK && process.env.FORK_CHAIN === "elysium" && dep.burnHook ? describe : describe.skip;
 const NORCE = "0x528bd0520a3e568252653115df608058c6f6aaee";

@@ -5,7 +5,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 async function main() {
   if (network.name !== "elysium") throw new Error("Run with --network elysium.");
-  const file = path.join(__dirname, "../../app/src/lib/deployment-elysium.json");
+  const file = path.join(__dirname, "../../deployments/elysium.json");
   const dep = JSON.parse(fs.readFileSync(file, "utf8"));
   if (dep.burnHook?.priceNudge) return console.log(`Already deployed: ${dep.burnHook.priceNudge}`);
   const c = await (await ethers.getContractFactory("V4PriceNudge")).deploy(dep.burnHook.poolManager);
