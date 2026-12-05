@@ -1,12 +1,14 @@
 ---
 name: norce-trading-agent
-description: Build, backtest and run Norce trading agents (BTC, ETH, HYPE, stock and commodity perps, Elysium spot) through the Norce API. Use when the user wants to turn a trading idea into rules, backtest it on real hourly prices, launch a paper agent, or check, pause or resume their Norce agents.
+description: Build, backtest and run Norce trading agents (BTC, ETH, HYPE, stock and commodity perps, Elysium spot) through the Norce API. Use when the user wants to turn a trading idea into rules, backtest it on real hourly or 15-minute prices, launch a paper agent, or check, pause or resume their Norce agents.
 ---
 
 # Norce trading agent
 
-Norce turns a strategy written in one sentence into a trading agent that runs every hour. It trades spot on Elysium and
-perpetuals on Hyperliquid: crypto (BTC, ETH, HYPE and more) and stocks, indices and commodities on Hyperliquid's XYZ dex.
+Norce turns a strategy written in one sentence into a trading agent that decides on every closed candle, every hour or
+every 15 minutes. It trades spot on Elysium and perpetuals on Hyperliquid: crypto (BTC, ETH, HYPE and more) and stocks,
+indices and commodities on Hyperliquid's XYZ dex. A perps agent can watch up to five Hyperliquid markets with the same
+rules, holding one position at a time.
 This skill drives it through the HTTP API at `https://norceagent.com`.
 
 ## Setup
@@ -41,7 +43,9 @@ When the user wants real money, send them to https://norceagent.com/app with the
    POST /api/trading/backtest
    {"text": "Momentum on Tesla perps, 3x leverage, shorts allowed, 8% stop loss", "days": 30}
    ```
-   - `days` is 7, 30, 90 or 180.
+   - `days` is 7, 30, 90 or 180. Hyperliquid keeps about 52 days of 15-minute prices; a longer 15-minute run covers those
+     days and says so in `notes`.
+   - Sentences understand "every 15 minutes" (or "15m candles") and several coins ("Momentum on BTC, ETH and SOL perps").
    - The answer has `config` (the settings Norce read), `notes`, `errors` and `result`.
    - `result` gives `returnPct`, `holdPct` (simply holding), `vsHoldPct`, `maxDrawdownPct`, `winRatePct`, `trades`,
      `sharpe` and `profitFactor`.
@@ -67,6 +71,8 @@ When the user wants real money, send them to https://norceagent.com/app with the
 | Field | Meaning |
 |---|---|
 | `market` | Market id, e.g. `perp:BTC` |
+| `markets` | Perps only, optional: up to four more perp ids, e.g. `["perp:ETH", "perp:SOL"]`. One position at a time: when flat it opens on the first market, in order, whose rule fires, then follows only that market until it closes |
+| `interval` | `"1h"` (default) or `"15m"`: decide on every closed hourly or 15-minute candle. Windows stay in hours. Stock tokens on spot are hourly only |
 | `strategy` | `momentum`, `meanrev`, `rsi`, `dip` or `cross` |
 | `params.window` | Hours: breakout window, average length, RSI length or slow average |
 | `params.fast` | Hours: fast average (cross) or look-back for the recent high (dip) |

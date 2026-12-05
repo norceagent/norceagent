@@ -3,8 +3,8 @@
 <p align="center"><b>Trade with an agent. Think with any model.</b></p>
 
 <p align="center">
-A no-code trading agent on Elysium and Hyperliquid, with 40 AI models on the same wallet.<br>
-Write the strategy in one sentence, backtest it on real hourly prices, then run it on paper or live:<br>
+A no-code trading agent on Elysium and Hyperliquid, with 53 AI models on the same wallet.<br>
+Write the strategy in one sentence, backtest it on real prices, then run it on paper or live:<br>
 spot from a vault only you can withdraw from, or perps in your own Hyperliquid account.
 </p>
 
@@ -110,7 +110,7 @@ sequenceDiagram
     participant O as PoolTwapFeed
     participant A as RamsesSwapAdapter
     participant P as Ramses V3 pool
-    S->>K: hourly close: signal to buy HYPE with 40% of equity
+    S->>K: candle close: signal to buy HYPE with 40% of equity
     K->>AI: order, market and equity
     AI-->>K: go, or skip this hour (the reason is logged)
     K->>V: swap(USDC, HYPE, amount, floor, reasonHash)
@@ -182,7 +182,7 @@ The website and the keeper are not in this repository; this is what they do with
 ```mermaid
 flowchart LR
     A["You write a sentence<br/>RSI reversal on HYPE, 40% per trade, 8% stop"] --> B["Builder turns it into settings<br/>every word is editable"]
-    B --> C["Backtest on real hourly prices<br/>7, 30, 90 or 180 days"]
+    B --> C["Backtest on real hourly or 15-minute prices<br/>7, 30, 90 or 180 days"]
     C --> D{"Run it"}
     D -->|paper| E["$10,000 of virtual money<br/>leaderboard vs. just holding"]
     D -->|live spot| F["Your NorceVault<br/>on Elysium"]
@@ -191,12 +191,19 @@ flowchart LR
 
 - **Your agent:** name it, pick what it trades (spot on Elysium, a crypto perp on Hyperliquid, or a stock, index or commodity perp on Hyperliquid's XYZ dex such as Tesla, Nvidia, the S&P 500 or gold) and its strategy before you launch. Every change re-runs the backtest.
 - **Five strategies:** Momentum, Mean reversion, RSI reversal, Buy the dip and MA crossover, each with position size, stop loss, profit target, trailing stop and a daily loss pause.
+- **Every hour or every 15 minutes:** an agent decides on each closed hourly candle, or on each 15-minute candle if you switch it in the sentence. Windows stay in hours, so entries and exits come up to 45 minutes sooner with the same settings.
+- **Up to five markets in one agent:** a perps agent can watch up to five Hyperliquid markets with the same rules. It holds one position at a time, opening on the first market whose rule fires and following only that market until it closes. The backtest replays every market over the same hours.
+- **Find better settings:** tries a few hundred versions of the strategy's settings, stop loss and take profit on the earlier 70% of the period, then replays the best three on the newest 30%, which the search never saw.
 - **Strategy showdown:** under every backtest, all five strategies at a faster, the default and a slower speed, replayed on the same market and period with your sizing and risk rules. "Steady" marks the ones that traded and beat just holding in both halves of the period.
 - **AI copilot and AI review** with any of the models in the catalog, paid per message at the maker's list price. AI review only decides whether a new position opens; exits and stop losses always run.
-- **Paper, live spot and live perps** from the same builder.
+- **Paper, live spot and live perps** from the same builder. Pause any agent, change its strategy while paused, and start it again.
+- **Portfolio that explains itself:** each agent shows its latest decision in plain words (for example Waited, Opened a long on ETH, Holding the short) and what it waits for next, with an activity summary over its log and the live accounts behind it.
+- **Trade notifications:** turn them on and this browser gets a notification when an agent opens or closes a trade, hits a stop or pauses, also with Norce closed.
+- **Copy a strategy from the standings:** every row of the paper and live standings opens that agent's settings in the builder, to backtest and run as your own.
+- **Trench and LP agents for Elysium:** a trench agent screens new and trending tokens by your rules (liquidity, volume, holders, and a simulated buy and sell back before any buy); an LP agent follows wallets you save and adds a one-sided HYPE range when enough of them add HYPE to the same pool. Each runs on paper, asks you before each buy, or trades live from its own agent vault, which only you can withdraw from.
 - **Deposit and withdraw on Hyperliquid without leaving Norce:** from or to Elysium (USDC or HYPE, through Relay, in seconds) or Arbitrum (Hyperliquid's own bridge). Your wallet signs; Norce never holds the funds.
 - **LP vault:** earn the HYPE/USDC pool's fees while the keeper keeps your band around the price (see [LP vault](#lp-vault)).
-- **Norce Chat:** 30 chat and image models from 11 makers at their list price (half price for wallets holding 1,000,000 $NORCE or more), with your wallet, IP and device taken off before the request leaves. General mode reads links you paste and searches the web when it needs to.
+- **Norce Chat:** 53 chat, image, video and music models from 14 makers at their list price (half price for wallets holding 1,000,000 $NORCE or more), with your wallet, IP and device taken off before the request leaves. General mode reads links you paste and searches the web when it needs to. My agents mode adds your agents' settings, results and logs, so it can say why one has not traded, and an agent a reply proposes opens as a card you can backtest and start.
 - **OpenAI-compatible API** on the same balance, and pay either from a USDC top-up or per message from your wallet after one signature.
 - **Share an agent** as a link. The settings ride in the URL; nothing is stored.
 

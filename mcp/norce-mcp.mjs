@@ -13,7 +13,7 @@ import { createInterface } from "node:readline";
 import { realpathSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
-export const VERSION = "1.1.0";
+export const VERSION = "1.1.1";
 const PROTOCOL = "2025-06-18";
 
 const base = () => (process.env.NORCE_URL || "https://norceagent.com").replace(/\/+$/, "");
@@ -114,7 +114,7 @@ export const TOOLS = [
   },
   {
     name: "norce_backtest",
-    description: "Backtest a trading strategy on real hourly prices. Describe it in one sentence (e.g. 'Momentum on Tesla perps, 3x leverage, shorts allowed, 8% stop loss') or pass a config from an earlier answer. Returns the settings Norce read, notes, and the result against simply holding.",
+    description: "Backtest a trading strategy on real hourly or 15-minute prices. Describe it in one sentence (e.g. 'Momentum on Tesla perps, 3x leverage, shorts allowed, 8% stop loss', 'Momentum on BTC, ETH and SOL perps, every 15 minutes') or pass a config from an earlier answer. Returns the settings Norce read, notes, and the result against simply holding.",
     inputSchema: { type: "object", properties: {
       strategy: { type: "string", description: "The strategy in plain English." },
       config: { type: "object", description: "A config object returned by an earlier norce_backtest call, to replay or tweak." },
@@ -129,7 +129,7 @@ export const TOOLS = [
   },
   {
     name: "norce_launch_paper_agent",
-    description: "Launch a paper-trading agent (virtual money, no real funds) on your Norce account from a strategy sentence or config. It runs on live hourly prices and shows up on norceagent.com. Live agents can only be started on the site. Needs NORCE_API_KEY.",
+    description: "Launch a paper-trading agent (virtual money, no real funds) on your Norce account from a strategy sentence or config. It decides on every closed hourly (or 15-minute) candle on live prices and shows up on norceagent.com. Live agents can only be started on the site. Needs NORCE_API_KEY.",
     inputSchema: { type: "object", properties: {
       strategy: { type: "string", description: "The strategy in plain English." },
       config: { type: "object", description: "A config returned by norce_backtest." },

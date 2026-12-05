@@ -38,7 +38,7 @@ Optional: set `NORCE_MAX_USD` (for example `0.05`) and the server refuses any si
 | `norce_ask` | Ask any model; the answer comes with what it cost next to the list price | yes |
 | `norce_image` | A picture from an image model, with its cost | yes |
 | `norce_markets` | Spot on Elysium, crypto perps and stock, index and commodity perps on Hyperliquid, with the ids strategies use | |
-| `norce_backtest` | A strategy in one sentence (or a config), backtested on real hourly prices against holding | |
+| `norce_backtest` | A strategy in one sentence (or a config), backtested on real hourly or 15-minute prices against holding | |
 | `norce_launch_paper_agent` | Starts a paper agent with virtual money on your account | yes |
 | `norce_my_agents` | Your agents: mode, return, return against holding, open position, last note | yes |
 | `norce_agent` | One agent's settings, results and recent log | |
