@@ -194,6 +194,7 @@ flowchart LR
 - **Every hour or every 15 minutes:** an agent decides on each closed hourly candle, or on each 15-minute candle if you switch it in the sentence. Windows stay in hours, so entries and exits come up to 45 minutes sooner with the same settings.
 - **Up to five markets in one agent:** a perps agent can watch up to five Hyperliquid markets with the same rules. It holds one position at a time, opening on the first market whose rule fires and following only that market until it closes. The backtest replays every market over the same hours.
 - **Find better settings:** tries a few hundred versions of the strategy's settings, stop loss and take profit on the earlier 70% of the period, then replays the best three on the newest 30%, which the search never saw.
+- **Market finder:** replays the same agent on the 20 busiest Hyperliquid perps of its kind over the same period, best first; one click switches the market.
 - **Strategy showdown:** under every backtest, every strategy at a faster, the default and a slower speed, replayed on the same market and period with your sizing and risk rules. "Steady" marks the ones that traded and beat just holding in both halves of the period.
 - **AI copilot and AI review** with any of the models in the catalog, paid per message at the maker's list price. AI review only decides whether a new position opens; exits and stop losses always run.
 - **Paper, live spot and live perps** from the same builder. Pause any agent, change its strategy while paused, and start it again.
