@@ -190,11 +190,11 @@ flowchart LR
 ```
 
 - **Your agent:** name it, pick what it trades (spot on Elysium, a crypto perp on Hyperliquid, or a stock, index or commodity perp on Hyperliquid's XYZ dex such as Tesla, Nvidia, the S&P 500 or gold) and its strategy before you launch. Every change re-runs the backtest.
-- **Five strategies:** Momentum, Mean reversion, RSI reversal, Buy the dip and MA crossover, each with position size, stop loss, profit target, trailing stop and a daily loss pause.
+- **Seven strategies:** Momentum, Mean reversion, RSI reversal, Buy the dip and MA crossover, each with position size, stop loss, profit target, trailing stop and a daily loss pause, plus DCA (a set buy on a schedule) and Grid (a lot each step down, each lot sold one step up), which buy in lots, long only.
 - **Every hour or every 15 minutes:** an agent decides on each closed hourly candle, or on each 15-minute candle if you switch it in the sentence. Windows stay in hours, so entries and exits come up to 45 minutes sooner with the same settings.
 - **Up to five markets in one agent:** a perps agent can watch up to five Hyperliquid markets with the same rules. It holds one position at a time, opening on the first market whose rule fires and following only that market until it closes. The backtest replays every market over the same hours.
 - **Find better settings:** tries a few hundred versions of the strategy's settings, stop loss and take profit on the earlier 70% of the period, then replays the best three on the newest 30%, which the search never saw.
-- **Strategy showdown:** under every backtest, all five strategies at a faster, the default and a slower speed, replayed on the same market and period with your sizing and risk rules. "Steady" marks the ones that traded and beat just holding in both halves of the period.
+- **Strategy showdown:** under every backtest, every strategy at a faster, the default and a slower speed, replayed on the same market and period with your sizing and risk rules. "Steady" marks the ones that traded and beat just holding in both halves of the period.
 - **AI copilot and AI review** with any of the models in the catalog, paid per message at the maker's list price. AI review only decides whether a new position opens; exits and stop losses always run.
 - **Paper, live spot and live perps** from the same builder. Pause any agent, change its strategy while paused, and start it again.
 - **Portfolio that explains itself:** each agent shows its latest decision in plain words (for example Waited, Opened a long on ETH, Holding the short) and what it waits for next, with an activity summary over its log and the live accounts behind it.

@@ -73,13 +73,13 @@ When the user wants real money, send them to https://norceagent.com/app with the
 | `market` | Market id, e.g. `perp:BTC` |
 | `markets` | Perps only, optional: up to four more perp ids, e.g. `["perp:ETH", "perp:SOL"]`. One position at a time: when flat it opens on the first market, in order, whose rule fires, then follows only that market until it closes |
 | `interval` | `"1h"` (default) or `"15m"`: decide on every closed hourly or 15-minute candle. Windows stay in hours. Stock tokens on spot are hourly only |
-| `strategy` | `momentum`, `meanrev`, `rsi`, `dip` or `cross` |
-| `params.window` | Hours: breakout window, average length, RSI length or slow average |
-| `params.fast` | Hours: fast average (cross) or look-back for the recent high (dip) |
-| `params.entryPct` | %: stretch under the average (meanrev) or drop from the high (dip) |
+| `strategy` | `momentum`, `meanrev`, `rsi`, `dip`, `cross`, `dca` or `grid` (the last two buy in lots, long only, one market) |
+| `params.window` | Hours: breakout window, average length, RSI length, slow average, time between DCA buys, or the grid's recent-high window |
+| `params.fast` | Hours: fast average (cross) or look-back for the recent high (dip); for grid, the number of lots |
+| `params.entryPct` | %: stretch under the average (meanrev), drop from the high (dip), equity per DCA buy, or the grid step |
 | `params.oversold`, `params.overbought` | RSI levels |
 | `params.trailingPct` | Trailing stop %, 0 = off |
-| `positionPct` | % of equity per position |
+| `positionPct` | % of equity per position (DCA and grid: the most held in the market) |
 | `leverage` | 1 on spot; perps up to the market maximum |
 | `allowShort` | Perps only: short on the opposite signal |
 | `stopLossPct`, `takeProfitPct` | % on the position, leverage included; 0 = off |
