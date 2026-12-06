@@ -73,10 +73,10 @@ When the user wants real money, send them to https://norceagent.com/app with the
 | `market` | Market id, e.g. `perp:BTC` |
 | `markets` | Perps only, optional: up to four more perp ids, e.g. `["perp:ETH", "perp:SOL"]`. One position at a time: when flat it opens on the first market, in order, whose rule fires, then follows only that market until it closes |
 | `interval` | `"1h"` (default) or `"15m"`: decide on every closed hourly or 15-minute candle. Windows stay in hours. Stock tokens on spot are hourly only |
-| `strategy` | `momentum`, `meanrev`, `rsi`, `dip`, `cross`, `dca` or `grid` (the last two buy in lots, long only, one market) |
-| `params.window` | Hours: breakout window, average length, RSI length, slow average, time between DCA buys, or the grid's recent-high window |
+| `strategy` | `momentum`, `meanrev`, `rsi`, `dip`, `cross`, `dca`, `grid` (these two buy in lots, long only, one market) or `funding` (Hyperliquid perps, one market) |
+| `params.window` | Hours: breakout window, average length, RSI length, slow average, time between DCA buys, the grid's recent-high window, or the hours of funding averaged |
 | `params.fast` | Hours: fast average (cross) or look-back for the recent high (dip); for grid, the number of lots |
-| `params.entryPct` | %: stretch under the average (meanrev), drop from the high (dip), equity per DCA buy, or the grid step |
+| `params.entryPct` | %: stretch under the average (meanrev), drop from the high (dip), equity per DCA buy, the grid step, or the yearly funding rate % that opens a funding trade |
 | `params.oversold`, `params.overbought` | RSI levels |
 | `params.trailingPct` | Trailing stop %, 0 = off |
 | `positionPct` | % of equity per position (DCA and grid: the most held in the market) |
