@@ -76,7 +76,7 @@ PATCH actions:
 
 | Preset | Enters | Size | Exits | AI |
 |---|---|---|---|---|
-| `sniper` | 2 signals, pool under 1h, mcap $7K to $200K | 0.25 HYPE | TP +50%, SL -25%, trailing 20% | yes, 50% |
+| `sniper` | 1 signal, pool under 1h, mcap $7K to $200K | 0.25 HYPE | TP +50%, SL -25%, trailing 20% | yes, 50% |
 | `dip_buy` | waits for 40% under the 24h high, pool under 24h | 0.12 HYPE | TP +30%, SL -20%, trailing 15% | yes, 60% |
 | `smart_money` | a saved wallet holds it, 100+ swaps an hour | 0.25 HYPE | half at +100%, SL -25% | yes, 70% |
 | `degen` | 1 signal, pool under 1h, mcap $5K to $100K | 0.12 HYPE | TP +30%, SL -15%, trailing 10% | rules only |
